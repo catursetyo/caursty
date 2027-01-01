@@ -14,10 +14,12 @@ This is the canonical refactor map.
 | `src/components/layout/SmoothScroller.jsx` | Lenis lifecycle | Use supported options, reduced-motion opt-out, and safe cleanup. |
 | `src/components/ui/Preloader.jsx` | Removed loading overlay | Deleted; add a new intro only when it has measured user value. |
 | `src/components/ui/DataOverlay.jsx` | Ambient location/time metadata | Fix timezone and update once per minute. |
-| `src/pages/Home.jsx` | Homepage composition | Split only when sections become hard to maintain. |
+| `src/pages/Home.jsx` | Homepage composition | Reuse each section in the menu and archive, including links shared with Contact. |
+| `src/data/sections.js` | Menu labels and IDs | Share order across Home and Navbar. |
+| `src/lib/landingMotion.js` | Mouse and wordmark animation | Bind only on the opening screen and menu. |
 | `src/pages/Projects.jsx` | Project placeholder | Shared by the index and Home. |
 | `src/pages/ProjectDetail.jsx` | Project case study | Add. |
-| `src/pages/Blog.jsx` | Blog index | Add intentional empty state or hide navigation until content exists. |
+| `src/pages/Blog.jsx` | Blog index | Share the published list and empty state with Home. |
 | `src/pages/BlogPost.jsx` | Blog detail | Use route params and not-found behavior. |
 | `src/pages/Guestbook.jsx` | Embedded guestbook | Supabase-backed in production, with a Vite-development-only local fallback. |
 | `src/pages/OwnerLogin.jsx` | Private owner access | Keep unlisted; authenticate by magic link and expose controls inline in Guestbook. |

@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronRight, X } from 'lucide-react';
-import { posts } from '../data/posts';
-import { ProjectPlaceholder } from './Projects';
+import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
+import { sections } from '../data/sections';
 import { socials } from '../data/socials';
 import { listenToPointer } from '../lib/landingMotion';
 import { getSiteViews } from '../lib/viewCounter';
+import { PostList } from './Blog';
+import { SocialLinks } from './Contact';
 import Guestbook from './Guestbook';
-
-const menu = [
-  ['about me', '#about'],
-  ['projects', '/projects'],
-  ['guestbook', '#guestbook'],
-  ['blog', '/blog'],
-  ['resume', '/resume'],
-  ['contact', '/contact'],
-];
+import { ProjectPlaceholder } from './Projects';
 
 const skills = [
   ['JavaScript', '/icons/js.svg'],
@@ -43,45 +36,9 @@ function showMenuInitially() {
   }
 }
 
-function AboutPanel({ open, menuRef }) {
-  const panelRef = useRef(null);
-  const closeLink = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const trigger = menuRef.current;
-    panelRef.current.scrollTop = 0;
-    closeLink.current.focus({ preventScroll: true });
-
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') window.location.hash = 'home';
-    }
-
-    window.addEventListener('keydown', closeOnEscape);
-    return () => {
-      window.removeEventListener('keydown', closeOnEscape);
-      if (!window.location.hash || window.location.hash === '#home') {
-        trigger?.focus({ preventScroll: true });
-      }
-    };
-  }, [open, menuRef]);
-
+function About() {
   return (
-    <section
-      ref={panelRef}
-      id="about-panel"
-      className="home-about"
-      aria-labelledby="about-title"
-      inert={!open}
-      data-lenis-prevent=""
-    >
-      <header className="about-heading">
-        <div>
-          <p><img src="/favicon.svg" width="14" height="16" alt="" /> Catur Setyo Ragil</p>
-          <h2 id="about-title">about me</h2>
-        </div>
-        <a ref={closeLink} href="#home" aria-label="Close about me"><X aria-hidden="true" size={21} /></a>
-      </header>
+    <>
       <div className="about-lockup">
         <img src="/profile/profile.png" alt="Catur Setyo Ragil" width="100" height="100" loading="lazy" />
         <div>
@@ -101,48 +58,41 @@ function AboutPanel({ open, menuRef }) {
         ))}
       </ul>
       <h3 className="section-label">find me at</h3>
-      <div className="social-list">
-        {socials.map((social) => (
-          <a
-            key={social.label}
-            className="soft-link social-row"
-            href={social.href}
-            target={social.href.startsWith('http') ? '_blank' : undefined}
-            rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-          >
-            <span className="social-label">{social.label}</span>
-            <span className="social-slash" aria-hidden="true">/</span>
-            <strong>{social.value}</strong>
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-        ))}
-      </div>
-    </section>
+      <SocialLinks />
+    </>
   );
 }
 
-function HomeHero({ onNavigate }) {
-  const [entered, setEntered] = useState(showMenuInitially);
+function Experience() {
+  return (
+    <div className="experience">
+      <GraduationCap size={24} strokeWidth={1.4} aria-hidden="true" />
+      <div>
+        <p className="section-label">current studies</p>
+        <h3>Information Technology</h3>
+        <p>Institut Teknologi Sepuluh Nopember</p>
+        <p className="about-copy">My work spans backend development, databases and applied AI.</p>
+      </div>
+    </div>
+  );
+}
+
+function currentSection() {
+  const hash = window.location.hash.slice(1);
+  if (hash === 'work') return 'projects';
+  return sections.find(({ id }) => id === hash)?.id;
+}
+
+function HomeHero({ active, entered, onEnter }) {
   const firstLink = useRef(null);
   const hero = useRef(null);
-  const [aboutOpen, setAboutOpen] = useState(() => window.location.hash === '#about');
 
   useEffect(() => {
-    if (!aboutOpen) return listenToPointer(hero.current);
-  }, [aboutOpen]);
-
-  useEffect(() => {
-    function updateSection() {
-      setEntered(true);
-      setAboutOpen(window.location.hash === '#about');
-    }
-
-    window.addEventListener('hashchange', updateSection);
-    return () => window.removeEventListener('hashchange', updateSection);
-  }, []);
+    if (!active) return listenToPointer(hero.current);
+  }, [active]);
 
   function enter() {
-    setEntered(true);
+    onEnter();
     requestAnimationFrame(() => firstLink.current?.focus({ preventScroll: true }));
     try {
       sessionStorage.setItem('caursty:entered', 'yes');
@@ -152,7 +102,8 @@ function HomeHero({ onNavigate }) {
   }
 
   return (
-    <section ref={hero} id="about" className="home-hero" aria-labelledby="home-title" data-entered={entered} data-about={aboutOpen}>
+    <section ref={hero} className="home-hero" aria-labelledby="home-title" data-entered={entered} data-panel={Boolean(active)}>
+      {sections.map(({ id }) => <span key={id} id={id} className="absolute top-0" aria-hidden="true" />)}
       <p className="home-location">surabaya, indonesia <span>UTC +7</span></p>
       <div className="home-stage">
         <div className="home-identity">
@@ -182,26 +133,23 @@ function HomeHero({ onNavigate }) {
         </button>
 
         <nav id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
-          {menu.map(([label, href], index) => (
+          {sections.map(({ id, label }, index) => (
             <a
-              key={href}
-              ref={href === '#about' ? firstLink : null}
-              aria-controls={href === '#about' ? 'about-panel' : undefined}
-              aria-expanded={href === '#about' ? aboutOpen : undefined}
+              key={id}
+              ref={index === 0 ? firstLink : null}
+              aria-controls={`${id}-panel`}
+              aria-expanded={active === id}
               style={{ '--order': index }}
-              href={href}
-              onClick={(event) => handleInternalLink(event, href, onNavigate)}
+              href={`#${id}`}
             >
               <span>{label}</span>
             </a>
           ))}
-          <p className="home-role" style={{ '--order': menu.length }}>
+          <p className="home-role" style={{ '--order': sections.length }}>
             IT student · backend&nbsp;developer · AI&nbsp;engineer
           </p>
         </nav>
       </div>
-
-      <AboutPanel open={aboutOpen} menuRef={firstLink} />
 
       <div className="home-hero-meta">
         <a href={email.href}>
@@ -215,48 +163,93 @@ function HomeHero({ onNavigate }) {
 
 export default function Home({ onNavigate }) {
   const [views, setViews] = useState(null);
+  const [entered, setEntered] = useState(showMenuInitially);
+  const [active, setActive] = useState(currentSection);
+  const closeLink = useRef(null);
+  const lastSection = useRef(null);
 
   useEffect(() => {
     getSiteViews().then(({ count }) => setViews(count));
+    let fade;
+    function update() {
+      setEntered(true);
+      fade?.cancel();
+      const panel = closeLink.current?.closest('.home-panel');
+      const next = currentSection();
+      if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setActive(next);
+        return;
+      }
+      fade = panel.animate({ opacity: 0 }, { duration: 140, fill: 'forwards' });
+      fade.onfinish = () => {
+        fade.cancel();
+        setActive(next);
+      };
+    }
+    window.addEventListener('hashchange', update);
+    return () => {
+      window.removeEventListener('hashchange', update);
+      fade?.cancel();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!active) {
+      if (lastSection.current) {
+        document.querySelector(`#home-menu a[href="#${lastSection.current}"]`)?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    lastSection.current = active;
+    document.getElementById(`${active}-panel`).scrollTop = 0;
+    closeLink.current.focus({ preventScroll: true });
+
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') window.location.hash = 'home';
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [active]);
+
+  const content = {
+    about: <About />,
+    projects: <ProjectPlaceholder />,
+    experience: <Experience />,
+    achievements: <p className="about-copy">No achievements published yet.</p>,
+    blog: <PostList onNavigate={onNavigate} />,
+    guestbook: <Guestbook embedded />,
+    contact: <SocialLinks />,
+  };
 
   return (
     <section id="home" className="home-page">
-      <HomeHero onNavigate={onNavigate} />
-
+      <HomeHero active={active} entered={entered} onEnter={() => setEntered(true)} />
       <div className="home-scroll">
-        <section id="work" className="home-section home-work">
-          <h2 className="section-label">projects</h2>
-          <ProjectPlaceholder />
-        </section>
-
-        <section id="guestbook" className={`home-section home-bottom ${posts.length ? 'home-two-col' : ''}`}>
-          <Guestbook embedded />
-
-          {posts.length > 0 && (
-            <aside>
-              <p className="section-label">recent posts</p>
-              <div className="post-list">
-                {posts.slice(0, 4).map((post) => (
-                  <a
-                    key={post.slug}
-                    className="soft-link post-row"
-                    href={`/blog/${post.slug}`}
-                    onClick={(event) => handleInternalLink(event, `/blog/${post.slug}`, onNavigate)}
-                  >
-                    <span>
-                      <strong>{post.title}</strong>
-                      <small>{post.tags.join(' · ')}</small>
-                    </span>
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
-                ))}
+        {sections.map(({ id, label }, index) => (
+          <section
+            key={id}
+            id={`${id}-panel`}
+            className={active === id ? 'home-panel' : 'home-section'}
+            hidden={Boolean(active && active !== id)}
+            aria-labelledby={`${id}-title`}
+            data-lenis-prevent={active === id ? '' : undefined}
+          >
+            <header className="panel-heading">
+              <div>
+                <p>
+                  <img src="/favicon.svg" width="14" height="16" alt="" />
+                  {active ? 'Catur Setyo Ragil' : `0${index + 1} / 0${sections.length}`}
+                </p>
+                <h2 id={`${id}-title`}>{label}</h2>
               </div>
-            </aside>
-          )}
-        </section>
-
-        <footer className="home-footer">
+              {active === id && (
+                <a ref={closeLink} href="#home" aria-label={`Close ${label}`}><X aria-hidden="true" size={21} /></a>
+              )}
+            </header>
+            <div className="panel-body">{content[id]}</div>
+          </section>
+        ))}
+        <footer className="home-footer" hidden={Boolean(active)}>
           <span>Catur Setyo Ragil</span>
           <span>Surabaya, ID</span>
           {views !== null && <span>{views.toLocaleString()} visits</span>}
@@ -265,10 +258,4 @@ export default function Home({ onNavigate }) {
       </div>
     </section>
   );
-}
-
-function handleInternalLink(event, href, onNavigate) {
-  if (!href.startsWith('/') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  onNavigate(href);
 }

@@ -22,13 +22,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-1. Full-height black hero with an optional opening screen and a six-link menu.
-2. About panel within the hero, with profile, tools and social links.
-3. Temporary project archive message and GitHub link.
-4. Optional guestbook and recent posts.
-5. Quiet footer.
-
-The homepage is not a dashboard.
+The black hero has a session-scoped opening screen and a seven-link menu. Each section opens within the hero. When no panel is open, visitors can also scroll through About me, Projects, Experience, Achievements, Blog, Guestbook and Contact in that order. Numbered headings and thin separators lead to a quiet footer.
 
 ## Color Tokens
 
@@ -71,7 +65,6 @@ Base:
 Use for:
 
 - compact navigation,
-- project cards,
 - guestbook rows,
 - status chips,
 - small functional panels.
@@ -145,14 +138,14 @@ Guestbook:
 Desktop:
 
 - Main width: 1100–1200px.
-- About opens to the right of a compact left menu. Use the original night poster as a small profile banner.
+- Each section opens to the right of a compact left menu. Use the original night poster as a small profile banner.
 - Generous section spacing.
 
 Mobile:
 
 - Validate at 360px.
 - Single-column content.
-- Hero copy must remain readable. On narrow or short screens, let About use the full hero with its own scrolling and a close control.
+- Hero copy must remain readable. On narrow or short screens, let the selected section use the full hero with its own scrolling and a close control.
 - Navigation must not require horizontal precision.
 - Tap targets should be comfortable.
 - Do not preserve desktop card heights.
@@ -177,7 +170,7 @@ Allowed:
 - short first reveal,
 - brief mouse-driven jitter and a local ripple on the wordmark, with stationary link targets,
 - subtle opacity/position entrance,
-- restrained project hover,
+- a short slide and fade for the selected panel,
 - a single wordmark moving up and shrinking as the menu fades in,
 - calm route transition,
 - gentle background movement only when inexpensive.

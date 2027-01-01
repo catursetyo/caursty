@@ -2,7 +2,7 @@
 
 Reviewed branch: `dev`
 Reviewed state: current working tree
-Status date: 2027-01-01
+Status date: 2027-01-02
 
 This file describes what exists now. It is not a wish list.
 
@@ -11,14 +11,10 @@ This file describes what exists now. It is not a wish list.
 - Vite + React application remains intact.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
 - Blog and social content live in `src/data/` modules.
-- Homepage now has an image-led long-scroll composition with:
-  - a black SVG background with a soft lens flare and an original serif wordmark,
-  - compact hero navigation,
-  - an About panel with profile, tools and social links,
-  - a temporary Projects message with a GitHub link,
-  - embedded guestbook,
-  - quiet footer metadata.
-- The landing screen opens a six-link menu. The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
+- The black lens-flare landing, fixed navigation and numbered scrolling archive share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact. Resume remains available at `/resume`.
+- Every menu link opens an in-place panel. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
+- Experience uses verified study details. Achievements is intentionally empty pending real entries.
+- The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
 - The identity and menu respond to mouse movement, with a localized ripple on the wordmark and wider link targets. Touch and reduced motion keep the static artwork.
 - The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.

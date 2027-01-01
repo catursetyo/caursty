@@ -190,9 +190,7 @@ export default function Guestbook({ embedded = false }) {
   return (
     <section ref={sectionRef} className={embedded ? 'guestbook' : 'page-shell guestbook'}>
       <div className="guestbook-heading">
-        {embedded
-          ? <h2 className="guestbook-title">guestbook</h2>
-          : <h1 className="page-title">guestbook</h1>}
+        {!embedded && <h1 className="page-title">guestbook</h1>}
         <span>{messages.length} messages</span>
       </div>
       <p className="guestbook-subtitle">leave a message! i'd love to hear from you.</p>

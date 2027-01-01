@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Home } from 'lucide-react';
-
-const navLinks = [
-  { name: 'projects', path: '/projects' },
-  { name: 'blog', path: '/blog' },
-  { name: 'resume', path: '/resume' },
-];
+import { sections } from '../../data/sections';
 
 export default function Navbar({ activePath, onNavigate }) {
   const [scrolled, setScrolled] = useState(() => window.scrollY > window.innerHeight * 0.72);
@@ -33,14 +28,13 @@ export default function Navbar({ activePath, onNavigate }) {
       </a>
 
       <div className="site-nav-links">
-        {navLinks.map((link) => (
+        {sections.map(({ id, label }) => (
           <a
-            key={link.path}
-            href={link.path}
-            onClick={(event) => handleNav(event, link.path, onNavigate)}
-            className={`site-nav-link soft-link ${activePath.startsWith(link.path) ? 'active' : ''}`}
+            key={id}
+            href={activePath === '/' ? `#${id}` : `/#${id}`}
+            className={`site-nav-link soft-link ${activePath.startsWith(`/${id}`) ? 'active' : ''}`}
           >
-            {link.name}
+            {label}
           </a>
         ))}
       </div>

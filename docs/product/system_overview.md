@@ -7,7 +7,9 @@ The current application is a Vite + React single-page application.
 Important files:
 
 - `src/App.jsx`: manual route shell and loading state.
-- `src/pages/Home.jsx`: homepage composition, session-scoped menu reveal and hash-driven About panel.
+- `src/pages/Home.jsx`: homepage composition, session-scoped menu reveal and hash-driven section panels.
+- `src/data/sections.js`: shared menu and archive order.
+- `src/lib/landingMotion.js`: mouse response and wordmark ripple.
 - `src/pages/Projects.jsx`: temporary project archive notice.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: blog detail scaffold.
@@ -15,7 +17,7 @@ Important files:
 - `src/pages/NotFound.jsx`: catch-all missing-route page.
 - `src/pages/OwnerLogin.jsx`: private magic-link owner access.
 - `src/pages/Resume.jsx`: resume redirect scaffold.
-- `src/components/layout/Navbar.jsx`: fixed glass navigation.
+- `src/components/layout/Navbar.jsx`: fixed section navigation.
 - `src/components/layout/SmoothScroller.jsx`: Lenis integration.
 - `src/components/ui/DataOverlay.jsx`: location and time metadata.
 - `src/data/*.js`: local post, and social data.
@@ -51,8 +53,8 @@ These are prototypes, not final architecture.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Hero, about/socials, temporary Projects message, optional guestbook, footer. |
-| `/projects` | All selected projects. |
+| `/` | Hero, seven ordered sections with hash panels, footer. |
+| `/projects` | Project archive, currently a temporary GitHub link. |
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |
 | `/blog/:slug` | Article detail. |
