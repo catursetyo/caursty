@@ -327,17 +327,9 @@ html:has(.home-page) body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-hero[data-panel="false"] .home-mark path {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: ripple 3.6s ease-in-out infinite;
-    animation-delay: calc(var(--phase) * 0.36s - 3.6s);
+  .home-hero[data-panel="false"] .wordmark-ink {
+    filter: url("#water-flow");
   }
-}
-
-@keyframes ripple {
-  0%, 100% { transform: translateY(-3px) skewX(-1.6deg) scaleY(1.03); }
-  50% { transform: translateY(3px) skewX(1.6deg) scaleY(0.97); }
 }
 
 .home-identity,

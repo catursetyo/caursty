@@ -15,7 +15,7 @@ This file describes what exists now. It is not a wish list.
 - Every menu link opens an in-place panel. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.
 - The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
-- Mouse speed controls a damped shake with stationary link targets. The SVG letters ripple continuously without pointer input. Reduced motion disables both effects.
+- Mouse speed controls a damped shake with stationary link targets. One continuous SVG displacement map refracts the full wordmark, including the dot, without pointer input. Reduced motion disables both effects.
 - The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
 - `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.
