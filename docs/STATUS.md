@@ -24,7 +24,7 @@ This file describes what exists now. It is not a wish list.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
 - The Projects index shows the same placeholder as Home. Project entries, screenshots and unused background videos have been removed.
 - The hero uses local Poppins Light and Regular with seven Positions outlines in `src/components/ui/Wordmark.jsx`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
-- The homepage stays within the viewport. Optional visits appear beside the copyright.
+- The homepage stays within the viewport. The bottom-right line shows total visits under the email, or “— visits” without a count.
 - About, social links, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.
@@ -37,7 +37,7 @@ This file describes what exists now. It is not a wish list.
 - The fixed preloader has been removed.
 - Lenis skips reduced-motion users, supports hash links, and cancels its animation frame on cleanup.
 - Ambient time uses the `Asia/Jakarta` timezone and updates once per minute.
-- The counter preserves a valid count of zero.
+- Abacus counts the first Home load per document on both production hostnames. Local and preview builds read the same count without incrementing it. Zero is preserved.
 - Basic title, description, theme color, and Open Graph metadata are configured.
 - The browser title is `caursty`.
 - Unknown application paths render a dedicated NotFound page, and Cloudflare Pages provides the production SPA fallback.
@@ -51,7 +51,6 @@ This file describes what exists now. It is not a wish list.
 - Project case-study routes and contribution details.
 - Final resume PDF or public URL.
 - Applying the latest public-read migration and configuring Supabase Turnstile plus the Cloudflare crawler rule in production.
-- Final view-counter provider decision.
 - Social-preview artwork.
 
 ## Known Problems
@@ -67,12 +66,6 @@ This file describes what exists now. It is not a wish list.
 - Blog data is empty; its routes are intentionally promoted without filler content.
 - The real resume file is not configured.
 
-### Counter
-
-- Provider choice and counting semantics are not final.
-- Counter documentation and environment-variable naming still need one final contract.
-- Timeout and privacy behavior are not implemented.
-
 ### Guestbook
 
 - No local `.env` is configured, so `localStorage` is available only during Vite development; production renders an unavailable state when Supabase is missing.
@@ -87,13 +80,11 @@ This file describes what exists now. It is not a wish list.
 4. Add the final public resume file.
 5. Add the final social-preview image.
 6. Apply the guestbook migration and configure Supabase Auth, redirect URLs, and production CAPTCHA.
-7. Finalize the view-counter provider contract.
-8. Run final accessibility, performance, and cross-browser audits.
+7. Run final accessibility, performance, and cross-browser audits.
 
 ## Blocked Decisions
 
 - Supabase project URL and publishable key for each deployment environment.
-- Whether the counter shares the guestbook backend or uses an external service.
 - Final CV file name and public path.
 
 ## Update Rule

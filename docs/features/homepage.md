@@ -1,6 +1,6 @@
 # Homepage
 
-The opening screen shows the caursty wordmark, the lowercase signature “catur setyo ragil”, Surabaya, UTC +7, email and copyright. The desktop prompt includes an Enter hint. Touch screens show only the continue prompt.
+The opening screen shows the caursty wordmark, the lowercase signature “catur setyo ragil”, Surabaya, UTC +7, email and total visits. The desktop prompt includes an Enter hint. Touch screens show only the continue prompt.
 
 - Click or tap the opening area to enter. The email link remains independent. Press Enter from the opening screen or focus the button and press Space.
 - The prompt fades, the same wordmark shrinks and rises, and links appear in sequence. Focus moves to About. Hidden navigation stays out of the tab order.

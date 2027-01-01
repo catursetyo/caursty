@@ -26,7 +26,6 @@ const skills = [
   ['TensorFlow', '/icons/tensorflow.svg'],
 ];
 const email = socials.find((social) => social.label === 'email');
-const year = new Date().getFullYear();
 
 function About() {
   return (
@@ -161,7 +160,7 @@ function HomeHero({ active, entered, onEnter, views }) {
         <a href={email.href}>
           {email.value} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
-        <span>© {year} caursty{views !== null && ` · ${views.toLocaleString()} visits`}</span>
+        <span>{views?.toLocaleString('en-US') ?? '—'} {views === 1 ? 'visit' : 'visits'}</span>
       </div>
     </section>
   );

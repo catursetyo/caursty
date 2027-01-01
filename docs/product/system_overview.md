@@ -34,7 +34,6 @@ Important files:
 - Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until public Supabase configuration is supplied.
 - Blog data is empty.
 - Resume URL is environment-driven but unconfigured.
-- Counter provider contract is incomplete.
 
 These are prototypes, not final architecture.
 
@@ -145,7 +144,7 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 
 - Resume: static public file or explicit public URL.
 - Guestbook: Supabase Auth plus PostgreSQL RPC functions; table access is not exposed to the browser.
-- Counter: same API or replaceable public counting service.
+- Counter: Abacus through the provider-neutral [visit counter helper](../features/view_counter.md).
 - No secret-backed API is called directly from the browser.
 
 ## Degradation Rules
