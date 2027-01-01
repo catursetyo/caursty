@@ -14,9 +14,10 @@ This is the canonical refactor map.
 | `src/components/layout/SmoothScroller.jsx` | Lenis lifecycle | Use supported options, reduced-motion opt-out, and safe cleanup. |
 | `src/components/ui/Preloader.jsx` | Removed loading overlay | Deleted; add a new intro only when it has measured user value. |
 | `src/components/ui/DataOverlay.jsx` | Ambient location/time metadata | Fix timezone and update once per minute. |
-| `src/pages/Home.jsx` | Homepage composition | Reuse each section in the menu and archive, including links shared with Contact. |
+| `src/pages/Home.jsx` | Homepage composition | Keep panels mounted and reveal only the selected section. |
 | `src/data/sections.js` | Menu labels and IDs | Share order across Home and Navbar. |
-| `src/lib/landingMotion.js` | Mouse and wordmark animation | Bind only on the opening screen and menu. |
+| `src/lib/landingMotion.js` | Mouse motion | Bind only on the opening screen and menu. |
+| `src/components/ui/Wordmark.jsx` | Inline wordmark | Moved from `public/caursty.svg` so the document controls reduced motion. |
 | `src/pages/Projects.jsx` | Project placeholder | Shared by the index and Home. |
 | `src/pages/ProjectDetail.jsx` | Project case study | Add. |
 | `src/pages/Blog.jsx` | Blog index | Share the published list and empty state with Home. |

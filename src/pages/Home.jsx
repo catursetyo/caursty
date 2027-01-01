@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
+import Wordmark from '../components/ui/Wordmark';
 import { sections } from '../data/sections';
 import { socials } from '../data/socials';
 import { listenToPointer } from '../lib/landingMotion';
@@ -83,7 +84,7 @@ function currentSection() {
   return sections.find(({ id }) => id === hash)?.id;
 }
 
-function HomeHero({ active, entered, onEnter }) {
+function HomeHero({ active, entered, onEnter, views }) {
   const firstLink = useRef(null);
   const hero = useRef(null);
 
@@ -108,10 +109,7 @@ function HomeHero({ active, entered, onEnter }) {
       <div className="home-stage">
         <div className="home-identity">
           <h1 id="home-title">
-            <span className="home-mark">
-              <img src="/caursty.svg" alt="caursty." width="530" height="142" />
-              <canvas width="1060" height="284" aria-hidden="true" hidden />
-            </span>
+            <Wordmark />
           </h1>
           <div className="home-signature">
             <div className="home-divider">
@@ -132,7 +130,7 @@ function HomeHero({ active, entered, onEnter }) {
           click to continue <ChevronRight size={18} strokeWidth={1.4} aria-hidden="true" />
         </button>
 
-        <nav id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
+        <nav data-lenis-prevent="" id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
           {sections.map(({ id, label }, index) => (
             <a
               key={id}
@@ -155,7 +153,7 @@ function HomeHero({ active, entered, onEnter }) {
         <a href={email.href}>
           {email.value} <ArrowUpRight size={17} aria-hidden="true" />
         </a>
-        <span>© {year} caursty</span>
+        <span>© {year} caursty{views !== null && ` · ${views.toLocaleString()} visits`}</span>
       </div>
     </section>
   );
@@ -223,22 +221,22 @@ export default function Home({ onNavigate }) {
 
   return (
     <section id="home" className="home-page">
-      <HomeHero active={active} entered={entered} onEnter={() => setEntered(true)} />
-      <div className="home-scroll">
-        {sections.map(({ id, label }, index) => (
+      <HomeHero views={views} active={active} entered={entered} onEnter={() => setEntered(true)} />
+      <div className="home-panels">
+        {sections.map(({ id, label }) => (
           <section
             key={id}
             id={`${id}-panel`}
-            className={active === id ? 'home-panel' : 'home-section'}
-            hidden={Boolean(active && active !== id)}
+            className="home-panel"
+            hidden={active !== id}
             aria-labelledby={`${id}-title`}
-            data-lenis-prevent={active === id ? '' : undefined}
+            data-lenis-prevent=""
           >
             <header className="panel-heading">
               <div>
                 <p>
                   <img src="/favicon.svg" width="14" height="16" alt="" />
-                  {active ? 'Catur Setyo Ragil' : `0${index + 1} / 0${sections.length}`}
+                  Catur Setyo Ragil
                 </p>
                 <h2 id={`${id}-title`}>{label}</h2>
               </div>
@@ -249,12 +247,6 @@ export default function Home({ onNavigate }) {
             <div className="panel-body">{content[id]}</div>
           </section>
         ))}
-        <footer className="home-footer" hidden={Boolean(active)}>
-          <span>Catur Setyo Ragil</span>
-          <span>Surabaya, ID</span>
-          {views !== null && <span>{views.toLocaleString()} visits</span>}
-          <span>© {year}</span>
-        </footer>
       </div>
     </section>
   );

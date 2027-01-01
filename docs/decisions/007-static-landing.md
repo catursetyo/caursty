@@ -8,8 +8,8 @@ The owner approved a black lens flare background and serif wordmark for the open
 
 ## Decision
 
-Use the two local SVG assets for the background and wordmark. Keep the identity, links and prompt in HTML. CSS transitions move one wordmark between states without a media download or loading gate.
+Use a local SVG background and inline vector lettering. Keep the identity, links and prompt in HTML. CSS transitions move one wordmark between states without a media download or loading gate.
 
 ## Consequences
 
-Home uses a short mouse-driven shake and a temporary canvas for wordmark ripples. The SVG remains the accessible fallback. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.
+Home uses one viewport with menu-driven panels. The SVG runs a continuous letter wave independently of mouse-driven shake. The SVG remains the accessible fallback. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.

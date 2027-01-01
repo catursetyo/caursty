@@ -2,7 +2,7 @@
 
 ## Goal
 
-Show a small optional visit count in the homepage footer.
+Show a small optional visit count beside the homepage copyright.
 
 The counter is decorative metadata, not a core feature.
 

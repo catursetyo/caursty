@@ -137,16 +137,6 @@ button {
   display: flex;
   align-items: center;
   gap: 1rem;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-0.5rem);
-  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
-}
-
-.site-nav--visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
 }
 
 .site-nav-home {
@@ -236,6 +226,18 @@ button {
   text-wrap: pretty;
 }
 
+html:has(.home-page),
+html:has(.home-page) body {
+  min-height: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.site-main:has(.home-page) {
+  min-height: 0;
+}
+
 .home-page {
   position: relative;
   background: #020203;
@@ -249,7 +251,8 @@ button {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 100svh;
+  height: 100dvh;
+  overflow: clip;
   padding: min(6rem, 10svh) var(--inset) min(7rem, 12svh);
   background: url('/background/black-glare.svg') right top / cover no-repeat;
   color: #edf9ff;
@@ -323,14 +326,18 @@ button {
   transition: transform var(--move);
 }
 
-.home-mark canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero[data-panel="false"] .home-mark path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ripple 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--phase) * 0.36s - 3.6s);
+  }
 }
 
-.home-mark:has(canvas:not([hidden])) img {
-  opacity: 0;
+@keyframes ripple {
+  0%, 100% { transform: translateY(-3px) skewX(-1.6deg) scaleY(1.03); }
+  50% { transform: translateY(3px) skewX(1.6deg) scaleY(0.97); }
 }
 
 .home-identity,
@@ -463,22 +470,8 @@ button {
   letter-spacing: 0.025em;
 }
 
-.home-scroll {
-  background: linear-gradient(#020203, #19191e 38rem);
+.home-panels {
   font: 300 1rem/1.5 var(--font-meta);
-}
-
-.home-section {
-  display: grid;
-  grid-template-columns: 38% minmax(0, 1fr);
-  gap: 5%;
-  width: min(980px, 88%);
-  margin: 0 auto;
-  padding: clamp(3rem, 8vh, 6rem) 0;
-}
-
-.home-section + .home-section {
-  border-top: 1px solid var(--line);
 }
 
 .panel-body > :first-child {
@@ -1064,22 +1057,6 @@ button {
   gap: 1rem;
 }
 
-.home-footer {
-  font-family: var(--font-meta);
-  text-transform: uppercase;
-  position: relative;
-  z-index: 1;
-  display: flex;
-  width: min(1060px, calc(100% - 40px));
-  justify-content: center;
-  gap: 1.25rem;
-  margin: 0 auto;
-  border-top: 1px solid var(--line);
-  padding: 2rem 0 3rem;
-  color: var(--faint);
-  font-size: 0.66rem;
-}
-
 .glass {
   border: 1px solid var(--line);
   background: var(--glass);
@@ -1142,11 +1119,6 @@ button {
 }
 
 @media (max-width: 900px) {
-  .home-section {
-    display: block;
-    max-width: 36rem;
-  }
-
   .site-nav-links {
     overflow-x: auto;
   }
@@ -1236,13 +1208,6 @@ button {
   .social-row .social-slash {
     display: none;
   }
-
-  .home-footer {
-    flex-direction: column;
-    align-items: center;
-    gap: 0.45rem;
-    text-align: center;
-  }
 }
 
 @media (max-height: 680px) {
@@ -1305,11 +1270,6 @@ button {
     transition: opacity 220ms ease;
   }
 
-  .home-hero[data-panel="true"] {
-    height: 100svh;
-    overflow: clip;
-  }
-
   .home-hero[data-panel="true"] :is(.home-stage, .home-location, .home-hero-meta) {
     transition: opacity 180ms ease, visibility 0s 180ms;
     transform: none;
@@ -1327,7 +1287,32 @@ button {
   }
 }
 
+@media (max-height: 660px) and (max-width: 640px), (max-height: 380px) {
+  .home-hero[data-entered="true"] .home-signature,
+  .home-hero[data-entered="true"] .home-role {
+    display: none;
+  }
+
+  .home-hero[data-entered="true"] .home-stage {
+    max-height: 100%;
+  }
+
+  .home-hero[data-entered="true"] .home-menu {
+    max-height: max(5.5rem, calc(100dvh - 12rem));
+    padding-block: 0.4rem;
+    overflow-y: auto;
+    padding-inline: 1.25rem;
+    margin-inline: -1.25rem;
+  }
+
+  .home-hero[data-entered="false"] .home-stage {
+    position: absolute;
+    top: 6%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -1340,9 +1325,5 @@ button {
 
   .home-panel {
     animation: none;
-  }
-
-  .site-nav {
-    transform: none !important;
   }
 }

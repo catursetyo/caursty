@@ -30,7 +30,7 @@ Secondary:
 
 ## Required V1 Experience
 
-- Long-scroll homepage.
+- Single-screen homepage with menu-driven panels.
 - Original hero asset and identity block.
 - About and social/contact section.
 - One strong featured project.

@@ -11,20 +11,20 @@ This file describes what exists now. It is not a wish list.
 - Vite + React application remains intact.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
 - Blog and social content live in `src/data/` modules.
-- The black lens-flare landing, fixed navigation and numbered scrolling archive share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact. Resume remains available at `/resume`.
+- The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact. Resume remains available at `/resume`.
 - Every menu link opens an in-place panel. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.
 - The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
-- The identity and menu respond to mouse movement, with a localized ripple on the wordmark and wider link targets. Touch and reduced motion keep the static artwork.
+- Mouse speed controls a damped shake with stationary link targets. The SVG letters ripple continuously without pointer input. Reduced motion disables both effects.
 - The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
 - `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.
 - Social platform labels use a Basic Latin WOFF2 subset of FiraMono Nerd Font from `public/fonts/`.
-- Primary navigation appears after the homepage hero and remains visible on internal routes.
+- The fixed header appears only on internal routes.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
 - The Projects index shows the same placeholder as Home. Project entries, screenshots and unused background videos have been removed.
-- The hero uses Inter Light with `public/caursty.svg`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
-- The background fades from black into the archive. Optional visits appear in the footer.
+- The hero uses Inter Light with `src/components/ui/Wordmark.jsx`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
+- The homepage stays within the viewport. Optional visits appear beside the copyright.
 - About, social links, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.

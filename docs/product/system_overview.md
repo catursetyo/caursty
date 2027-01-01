@@ -8,8 +8,8 @@ Important files:
 
 - `src/App.jsx`: manual route shell and loading state.
 - `src/pages/Home.jsx`: homepage composition, session-scoped menu reveal and hash-driven section panels.
-- `src/data/sections.js`: shared menu and archive order.
-- `src/lib/landingMotion.js`: mouse response and wordmark ripple.
+- `src/data/sections.js`: shared menu order.
+- `src/lib/landingMotion.js`: damped mouse response.
 - `src/pages/Projects.jsx`: temporary project archive notice.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: blog detail scaffold.
@@ -53,7 +53,7 @@ These are prototypes, not final architecture.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Hero, seven ordered sections with hash panels, footer. |
+| `/` | Single-screen menu with seven hash panels. |
 | `/projects` | Project archive, currently a temporary GitHub link. |
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |

@@ -22,7 +22,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-The black hero has a session-scoped opening screen and a seven-link menu. Each section opens within the hero. When no panel is open, visitors can also scroll through About me, Projects, Experience, Achievements, Blog, Guestbook and Contact in that order. Numbered headings and thin separators lead to a quiet footer.
+The black hero has a session-scoped opening screen and a seven-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
 
 ## Color Tokens
 
@@ -92,7 +92,7 @@ All families load locally through `@fontsource` or a checked-in subset; do not a
 
 Roles:
 
-- Hero wordmark: outlined serif lettering in `public/caursty.svg`.
+- Hero wordmark: outlined serif lettering in `src/components/ui/Wordmark.jsx`.
 - Condensed navigation: Barlow Condensed 700.
 - Body and supporting headings: DM Sans 300–400.
 - Hero: Inter 300. Other metadata: Inter 400.
@@ -155,7 +155,7 @@ Mobile:
 Homepage:
 
 - The hero menu is the primary first-viewport navigation. See [homepage behavior](../features/homepage.md).
-- Fixed nav can remain subtle or appear after the hero.
+- Reserve fixed navigation for internal routes.
 
 Internal pages:
 
@@ -168,7 +168,7 @@ Internal pages:
 Allowed:
 
 - short first reveal,
-- brief mouse-driven jitter and a local ripple on the wordmark, with stationary link targets,
+- damped mouse-driven jitter and a continuous ripple on the wordmark, with stationary link targets,
 - subtle opacity/position entrance,
 - a short slide and fade for the selected panel,
 - a single wordmark moving up and shrinking as the menu fades in,
