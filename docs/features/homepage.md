@@ -26,4 +26,4 @@ Direct visits to `/projects`, `/blog`, `/contact` and `/resume` remain supported
 
 ## Pointer motion
 
-A single water distortion flows across the entire wordmark and dot on the opening screen and menu. Its eight-second loop runs without hovering and the filter is disabled while a panel is open. Mouse movement adds a gentle shake that follows pointer speed and decays at rest. The hit areas stay still. Reduced motion disables both effects.
+Two overlapping waves bend the vector contours across the entire wordmark and dot on the opening screen and menu. The 12-second loop runs without hovering and stops while a panel is open. Mouse movement adds a gentle shake that follows pointer speed and decays at rest. The hit areas stay still. Reduced motion disables both effects.

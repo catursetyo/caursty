@@ -12,4 +12,4 @@ Use a local SVG background and inline vector lettering. Keep the identity, links
 
 ## Consequences
 
-Home uses one viewport with menu-driven panels. One tiled displacement map flows across the entire SVG independently of mouse-driven shake. The SVG remains the accessible fallback. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.
+Home uses one viewport with menu-driven panels. The browser interpolates SVG path coordinates for two waves in a shared coordinate system. This keeps edges sharp at menu size and runs independently of mouse-driven shake. The SVG remains the accessible fallback. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.

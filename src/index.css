@@ -326,12 +326,6 @@ html:has(.home-page) body {
   transition: transform var(--move);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero[data-panel="false"] .wordmark-ink {
-    filter: url("#water-flow");
-  }
-}
-
 .home-identity,
 .home-menu a span,
 .home-menu a::before,

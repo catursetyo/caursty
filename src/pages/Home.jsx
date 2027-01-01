@@ -109,7 +109,7 @@ function HomeHero({ active, entered, onEnter, views }) {
       <div className="home-stage">
         <div className="home-identity">
           <h1 id="home-title">
-            <Wordmark />
+            <Wordmark paused={Boolean(active)} />
           </h1>
           <div className="home-signature">
             <div className="home-divider">
