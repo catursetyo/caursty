@@ -168,7 +168,7 @@ Internal pages:
 Allowed:
 
 - short first reveal,
-- damped mouse-driven jitter and a continuous water distortion across the whole wordmark, with stationary link targets,
+- damped mouse-driven background jitter and a continuous water distortion across the whole wordmark, with stationary link targets,
 - subtle opacity/position entrance,
 - a short slide and fade for the selected panel,
 - a single wordmark moving up and shrinking as the menu fades in,

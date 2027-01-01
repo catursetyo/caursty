@@ -105,6 +105,7 @@ function HomeHero({ active, entered, onEnter, views }) {
   return (
     <section ref={hero} className="home-hero" aria-labelledby="home-title" data-entered={entered} data-panel={Boolean(active)}>
       {sections.map(({ id }) => <span key={id} id={id} className="absolute top-0" aria-hidden="true" />)}
+      <div className="home-backdrop" aria-hidden="true" />
       <p className="home-location">surabaya, indonesia <span>UTC +7</span></p>
       <div className="home-stage">
         <div className="home-identity">

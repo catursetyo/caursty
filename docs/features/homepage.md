@@ -26,4 +26,4 @@ Direct visits to `/projects`, `/blog`, `/contact` and `/resume` remain supported
 
 ## Pointer motion
 
-Two overlapping waves bend the vector contours across the entire wordmark and dot on the opening screen and menu. The 12-second loop runs without hovering and stops while a panel is open. Mouse movement adds a gentle shake that follows pointer speed and decays at rest. The hit areas stay still. Reduced motion disables both effects.
+Two overlapping waves bend the vector contours across the entire wordmark and dot on the opening screen and menu. The 12-second loop runs without hovering and stops while a panel is open. Only the lens flare background responds to mouse speed. Its movement fades at rest and stops when a panel opens. The title, menu and hit areas stay fixed during pointer movement. Reduced motion disables both effects.

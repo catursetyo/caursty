@@ -1,6 +1,6 @@
 export function listenToPointer(hero) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const stage = hero.querySelector('.home-stage');
+  const backdrop = hero.querySelector('.home-backdrop');
   let frame;
   let previous = 0;
   let travel = 0;
@@ -27,7 +27,7 @@ export function listenToPointer(hero) {
     if (strength > 0.01) {
       const x = strength * (Math.sin(time * 9) + 0.35 * Math.sin(time * 17));
       const y = strength * Math.cos(time * 12);
-      stage.style.setProperty('--shake', `${x}px ${y}px`);
+      backdrop.style.translate = `${x}px ${y}px`;
       frame = requestAnimationFrame(animate);
     } else {
       reset();
@@ -37,7 +37,7 @@ export function listenToPointer(hero) {
   function reset() {
     cancelAnimationFrame(frame);
     frame = null;
-    stage.style.removeProperty('--shake');
+    backdrop.style.translate = '';
     travel = energy = strength = 0;
   }
 

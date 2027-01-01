@@ -254,7 +254,7 @@ html:has(.home-page) body {
   height: 100dvh;
   overflow: clip;
   padding: min(6rem, 10svh) var(--inset) min(7rem, 12svh);
-  background: url('/background/black-glare.svg') right top / cover no-repeat;
+  isolation: isolate;
   color: #edf9ff;
   font: 300 1rem/1.5 var(--font-meta);
 }
@@ -326,11 +326,12 @@ html:has(.home-page) body {
   transition: transform var(--move);
 }
 
-.home-identity,
-.home-menu a span,
-.home-menu a::before,
-.home-role {
-  translate: var(--shake, none);
+.home-backdrop {
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/background/black-glare.svg') right top / cover no-repeat;
 }
 
 .home-signature {
@@ -1155,6 +1156,9 @@ html:has(.home-page) body {
     --mark: min(78vw, 23rem);
     --rise: 26svh;
     --inset: 9vw;
+  }
+
+  .home-backdrop {
     background-size: max(100%, 65rem) auto;
   }
 
