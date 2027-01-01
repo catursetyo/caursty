@@ -22,7 +22,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-The black hero has an opening screen and a eight-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
+The black hero has an opening screen and an eight-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
 
 ## Color Tokens
 
@@ -171,7 +171,7 @@ Allowed:
 - short first reveal,
 - damped mouse-driven background jitter and a continuous water distortion across the whole wordmark, with stationary link targets,
 - subtle opacity/position entrance,
-- a short slide and fade for the selected panel,
+- a short crossfade with a slide for the incoming panel,
 - individual letters lifting and turning pale blue on hover,
 - a single wordmark moving up and shrinking as the menu fades in,
 - calm route transition,

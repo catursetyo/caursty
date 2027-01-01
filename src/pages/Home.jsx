@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
 import Wordmark from '../components/ui/Wordmark';
 import { credits } from '../data/credits';
@@ -214,30 +214,15 @@ export default function Home({ onNavigate }) {
 
   useEffect(() => {
     getSiteViews().then(({ count }) => setViews(count));
-    let fade;
     function update() {
       setEntered(true);
-      fade?.cancel();
-      const panel = closeLink.current?.closest('.home-panel');
-      const next = currentSection();
-      if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setActive(next);
-        return;
-      }
-      fade = panel.animate({ opacity: 0 }, { duration: 140, fill: 'forwards' });
-      fade.onfinish = () => {
-        fade.cancel();
-        setActive(next);
-      };
+      setActive(currentSection());
     }
     window.addEventListener('hashchange', update);
-    return () => {
-      window.removeEventListener('hashchange', update);
-      fade?.cancel();
-    };
+    return () => window.removeEventListener('hashchange', update);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) {
       if (lastSection.current) {
         document.querySelector(`#home-menu a[href="#${lastSection.current}"]`)?.focus({ preventScroll: true });
@@ -275,7 +260,7 @@ export default function Home({ onNavigate }) {
             key={id}
             id={`${id}-panel`}
             className="home-panel"
-            hidden={active !== id}
+            inert={active !== id}
             aria-labelledby={`${id}-title`}
             data-lenis-prevent=""
           >
@@ -287,9 +272,9 @@ export default function Home({ onNavigate }) {
                 </p>
                 <h2 id={`${id}-title`}>{label}</h2>
               </div>
-              {active === id && (
-                <a ref={closeLink} href="#home" aria-label={`Close ${label}`}><X aria-hidden="true" size={21} /></a>
-              )}
+              <a ref={active === id ? closeLink : null} href="#home" aria-label={`Close ${label}`}>
+                <X aria-hidden="true" size={21} />
+              </a>
             </header>
             <div className="panel-body">{content[id]}</div>
           </section>

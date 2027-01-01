@@ -12,7 +12,7 @@ This file describes what exists now. It is not a wish list.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
 - Blog and social content live in `src/data/` modules.
 - The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact, Credits. Resume remains available at `/resume`.
-- Every menu link opens an in-place panel. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
+- Menu panels crossfade in place and only the current panel accepts input. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.
 - Reloading Home returns to Click to Continue. Direct section links open their panels. Each of the seven letters lifts and turns pale blue on hover.
 - Mouse speed controls a damped shake of the lens flare background only. Two continuous waves bend the SVG outlines across the full wordmark without pointer input. Reduced motion disables both effects.

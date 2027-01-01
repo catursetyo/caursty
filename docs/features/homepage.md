@@ -21,6 +21,8 @@ The hero menu and internal header share the order in `src/data/sections.js`.
 
 The opening screen and menu occupy one viewport. Scrolling the document cannot reveal content. Selecting a link opens the corresponding section beside the menu and hides the others. Narrow or short screens show just the selected panel. Overflow scrolls inside that panel. Keeping the same sections mounted preserves the guestbook draft.
 
+When switching panels, the outgoing panel becomes inert immediately and fades out as the next panel appears. The latest selection controls focus, even during rapid navigation.
+
 Each panel supports Back, Forward and opening in a new tab. Focus moves to its close link. Closing or pressing Escape returns focus to the corresponding menu link. Reduced motion skips transitions.
 
 Direct visits to `/projects`, `/blog`, `/contact` and `/resume` remain supported. Resume is no longer part of navigation.

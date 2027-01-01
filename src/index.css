@@ -575,12 +575,19 @@ html:has(.home-page) body {
   scrollbar-width: thin;
   scrollbar-color: #ffffff38 transparent;
   transform: translateY(-50%);
-  animation: panel-in 520ms var(--ease-out) 120ms backwards;
+  transition: opacity 280ms ease-out, transform 480ms var(--ease-out);
 }
 
-@keyframes panel-in {
-  from {
-    opacity: 0;
+/* Keep the outgoing panel painted until its fade ends, even on rapid switches. */
+.home-panel[inert] {
+  display: none;
+  opacity: 0;
+  transition: opacity 170ms ease, display 170ms allow-discrete;
+}
+
+@starting-style {
+  .home-panel:not([inert]) {
+    opacity: 0.12;
     transform: translate(min(2rem, 5vw), -50%);
   }
 }
@@ -1371,9 +1378,5 @@ html:has(.home-page) body {
     scroll-behavior: auto !important;
     transition-delay: 0ms !important;
     transition-duration: 0ms !important;
-  }
-
-  .home-panel {
-    animation: none;
   }
 }
