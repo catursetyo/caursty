@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronRight, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, X } from 'lucide-react';
 import { posts } from '../data/posts';
-import { projects } from '../data/projects';
+import { ProjectPlaceholder } from './Projects';
 import { socials } from '../data/socials';
 import { listenToPointer } from '../lib/landingMotion';
 import { getSiteViews } from '../lib/viewCounter';
@@ -31,12 +31,6 @@ const skills = [
   ['PyTorch', '/icons/pytorch.svg'],
   ['TensorFlow', '/icons/tensorflow.svg'],
 ];
-const languageColors = {
-  Python: '#3572a5',
-  'Next.js': '#f1f1f1',
-  React: '#61dafb',
-};
-
 const email = socials.find((social) => social.label === 'email');
 const year = new Date().getFullYear();
 
@@ -232,47 +226,8 @@ export default function Home({ onNavigate }) {
 
       <div className="home-scroll">
         <section id="work" className="home-section home-work">
-          <p className="section-label">my work</p>
-
-          <div className="repo-grid">
-            {projects.map((project) => {
-              const href = project.externalUrl || project.githubUrl || '/projects';
-              const external = Boolean(project.externalUrl || project.githubUrl);
-
-              return (
-                <a
-                  key={project.id}
-                  className="repo-card soft-link"
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  onClick={(event) => {
-                    if (!external) handleInternalLink(event, href, onNavigate);
-                  }}
-                  style={{ '--repo-language': languageColors[project.techStack[0]] || 'var(--accent)' }}
-                >
-                  <div className="repo-card-header">
-                    <BookOpen aria-hidden="true" />
-                    <span>catursetyo</span>
-                    <span className="repo-slash" aria-hidden="true">/</span>
-                    <strong>{project.id}</strong>
-                  </div>
-                  <p>{project.description}</p>
-                  <footer>
-                    <span aria-hidden="true" />
-                    {project.techStack[0]}
-                  </footer>
-                </a>
-              );
-            })}
-          </div>
-
-          <p className="repo-note">
-            also check the full{' '}
-            <a className="soft-link" href="/projects" onClick={(event) => handleInternalLink(event, '/projects', onNavigate)}>
-              project archive
-            </a>
-          </p>
+          <h2 className="section-label">projects</h2>
+          <ProjectPlaceholder />
         </section>
 
         <section id="guestbook" className={`home-section home-bottom ${posts.length ? 'home-two-col' : ''}`}>

@@ -24,7 +24,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 1. Full-height black hero with an optional opening screen and a six-link menu.
 2. About panel within the hero, with profile, tools and social links.
-3. Compact repository-format project grid.
+3. Temporary project archive message and GitHub link.
 4. Optional guestbook and recent posts.
 5. Quiet footer.
 
@@ -92,7 +92,7 @@ Local families:
 - Space Grotesk: route-level display text.
 - Barlow Condensed: fixed-header navigation.
 - Inter: hero navigation, section labels, counters, compact metadata, and form labels.
-- DM Sans: homepage About copy, social values, repository descriptions, guestbook content, and compact action text.
+- DM Sans: homepage About copy, social values, guestbook content, and compact action text.
 - FiraMono Nerd Font: social platform labels only, loaded from the local Basic Latin subset in `public/fonts/`.
 
 All families load locally through `@fontsource` or a checked-in subset; do not add a remote Google Fonts request. Import only the Latin subset and weights used by the interface.
@@ -121,16 +121,7 @@ Guidelines:
 
 ## Imagery
 
-Projects:
-
-- Homepage cards show owner/repository, description, and primary language only.
-- Repository cards use compact DM Sans copy, Inter language metadata, a thin border, and a restrained translucent surface.
-- Keep project screenshots on `/projects` and future case-study routes.
-- Use real screenshots.
-- Preserve aspect ratio.
-- Define dimensions or `aspect-ratio`.
-- Lazy-load below-the-fold media.
-- Do not hide screenshots behind decorative masks that prevent inspection.
+Projects are temporarily unpublished. Show a short update and a link to Catur’s GitHub profile. When the archive returns, use real screenshots with explicit dimensions.
 
 Avatar:
 
@@ -155,7 +146,6 @@ Desktop:
 
 - Main width: 1100–1200px.
 - About opens to the right of a compact left menu. Use the original night poster as a small profile banner.
-- Compact two-column repository grid.
 - Generous section spacing.
 
 Mobile:
@@ -237,5 +227,5 @@ Hover may enhance an element, but focus must expose the same action.
 - No horizontal overflow at 360px.
 - Focus is visible.
 - Reduced-motion mode is calm and usable.
-- Project screenshots are inspectable.
+- The temporary Projects message includes a working GitHub profile link.
 - The page does not look like an exact clone of the reference.

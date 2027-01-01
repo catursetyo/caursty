@@ -10,12 +10,12 @@ This file describes what exists now. It is not a wish list.
 
 - Vite + React application remains intact.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
-- Project and social content live in `src/data/` modules.
+- Blog and social content live in `src/data/` modules.
 - Homepage now has an image-led long-scroll composition with:
   - a black SVG background with a soft lens flare and an original serif wordmark,
   - compact hero navigation,
   - an About panel with profile, tools and social links,
-  - a compact repository-format project grid,
+  - a temporary Projects message with a GitHub link,
   - embedded guestbook,
   - quiet footer metadata.
 - The landing screen opens a six-link menu. The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
@@ -26,10 +26,10 @@ This file describes what exists now. It is not a wish list.
 - Social platform labels use a Basic Latin WOFF2 subset of FiraMono Nerd Font from `public/fonts/`.
 - Primary navigation appears after the homepage hero and remains visible on internal routes.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
-- Projects index uses inspectable screenshots and a responsive list layout.
+- The Projects index shows the same placeholder as Home. Project entries, screenshots and unused background videos have been removed.
 - The hero uses Inter Light with `public/caursty.svg`. The fixed header uses Barlow Condensed and the archive keeps its existing fonts.
 - The background fades from black into the archive. Optional visits appear in the footer.
-- About, social links, repository cards, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
+- About, social links, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.
 - Supabase guestbook migrations now provide immediately published shared messages, anonymous likes, and one-level owner replies when public Supabase credentials are configured.
@@ -67,8 +67,7 @@ This file describes what exists now. It is not a wish list.
 
 ### Content
 
-- Project summaries are not complete case studies.
-- Personal contribution, challenge, result, and learning fields are incomplete.
+- Projects are intentionally unpublished until new material is ready.
 - Blog data is empty; its routes are intentionally promoted without filler content.
 - The real resume file is not configured.
 

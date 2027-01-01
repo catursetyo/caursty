@@ -6,7 +6,7 @@ The opening screen shows the caursty wordmark, Catur Setyo Ragil, Surabaya, UTC 
 - The prompt fades, the same wordmark shrinks and rises, and links appear in sequence. Focus moves to About. Hidden navigation stays out of the tab order.
 - After entry, return visits in the same tab session open the menu directly. Hash links, reduced motion and unavailable session storage also skip the opening.
 - Guestbook jumps to its section. Projects, Blog, Resume and Contact open their existing routes. The Home control returns to the top of the page.
-- Scrolling remains available from the start. The repository list, guestbook and footer remain below the hero.
+- Scrolling remains available from the start. The temporary Projects message, guestbook and footer remain below the hero.
 
 ## About me
 

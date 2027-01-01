@@ -8,7 +8,7 @@ Important files:
 
 - `src/App.jsx`: manual route shell and loading state.
 - `src/pages/Home.jsx`: homepage composition, session-scoped menu reveal and hash-driven About panel.
-- `src/pages/Projects.jsx`: project index.
+- `src/pages/Projects.jsx`: temporary project archive notice.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: blog detail scaffold.
 - `src/pages/Guestbook.jsx`: embedded Supabase guestbook with a development-only local fallback.
@@ -18,7 +18,7 @@ Important files:
 - `src/components/layout/Navbar.jsx`: fixed glass navigation.
 - `src/components/layout/SmoothScroller.jsx`: Lenis integration.
 - `src/components/ui/DataOverlay.jsx`: location and time metadata.
-- `src/data/*.js`: local project, post, and social data.
+- `src/data/*.js`: local post, and social data.
 - `src/lib/guestbook.js`: guestbook transformations and local preview helpers.
 - `src/lib/guestbookApi.js`: Supabase Auth and RPC boundary.
 - `src/lib/supabase.js`: public Supabase client configuration.
@@ -51,7 +51,7 @@ These are prototypes, not final architecture.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Hero, about/socials, repository-format project grid, optional guestbook, footer. |
+| `/` | Hero, about/socials, temporary Projects message, optional guestbook, footer. |
 | `/projects` | All selected projects. |
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |

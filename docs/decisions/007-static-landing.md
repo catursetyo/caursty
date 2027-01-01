@@ -12,4 +12,4 @@ Use the two local SVG assets for the background and wordmark. Keep the identity,
 
 ## Consequences
 
-Home uses a short mouse-driven shake and a temporary canvas for wordmark ripples. The SVG remains the accessible fallback. Home no longer plays video. The old video files remain available for a future background change. The poster remains in the social metadata and on internal routes.
+Home uses a short mouse-driven shake and a temporary canvas for wordmark ripples. The SVG remains the accessible fallback. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.
