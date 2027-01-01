@@ -2,7 +2,7 @@
 
 ## Goal
 
-Show a small optional visit count that supports the personal-archive mood.
+Show a small optional visit count in the homepage footer.
 
 The counter is decorative metadata, not a core feature.
 

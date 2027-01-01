@@ -2,12 +2,12 @@
 
 ## Current Application
 
-The reviewed `v2-redesign` snapshot is a Vite + React single-page application.
+The current application is a Vite + React single-page application.
 
 Important files:
 
 - `src/App.jsx`: manual route shell and loading state.
-- `src/pages/Home.jsx`: homepage composition.
+- `src/pages/Home.jsx`: homepage composition, session-scoped menu reveal and hash-driven About panel.
 - `src/pages/Projects.jsx`: project index.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: blog detail scaffold.
@@ -33,7 +33,6 @@ Important files:
 - Blog data is empty.
 - Resume URL is environment-driven but unconfigured.
 - Counter provider contract is incomplete.
-- Hero uses `public/background/hero.webm` with `public/background/hero.mp4` fallback and `public/background/hero-poster.webp` as its still fallback.
 
 These are prototypes, not final architecture.
 
@@ -44,7 +43,7 @@ These are prototypes, not final architecture.
 - React Router.
 - Shared layout containing navigation and global background.
 - Route-aware scroll handling.
-- No blocking loader; any future intro must be optional and session-scoped.
+- No blocking loader; the optional intro is session-scoped.
 - Global not-found route.
 - Error-safe external integrations.
 

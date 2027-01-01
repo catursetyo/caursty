@@ -1,8 +1,8 @@
 # Current Implementation Status
 
-Reviewed branch: `main`
+Reviewed branch: `dev`
 Reviewed state: current working tree
-Status date: 2026-11-13
+Status date: 2027-01-01
 
 This file describes what exists now. It is not a wish list.
 
@@ -12,23 +12,22 @@ This file describes what exists now. It is not a wish list.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
 - Project and social content live in `src/data/` modules.
 - Homepage now has an image-led long-scroll composition with:
-  - an owner-supplied video hero with a still poster,
+  - a black SVG background with a soft lens flare and an original serif wordmark,
   - compact hero navigation,
-  - about and social sections,
+  - an About panel with profile, tools and social links,
   - a compact repository-format project grid,
   - embedded guestbook,
   - quiet footer metadata.
-- Hero uses `public/background/hero.webm` (VP9, 1.57 MB) with `public/background/hero.mp4` (H.264, 2.77 MB) fallback.
-- `public/background/hero-poster.webp` provides the initial, failure, and reduced-motion background.
-- Both video sources are 1920 × 1080, 30 fps, about 21 seconds, and contain no audio stream.
+- The landing screen opens a six-link menu. The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
+- The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
-- About displays the local technology icons from `public/icons/` in the requested stack order.
+- `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.
 - Social platform labels use a Basic Latin WOFF2 subset of FiraMono Nerd Font from `public/fonts/`.
 - Primary navigation appears after the homepage hero and remains visible on internal routes.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
 - Projects index uses inspectable screenshots and a responsive list layout.
-- The homepage landing sections now use the approved Figma typography roles: Barlow Condensed for navigation, Inter for metadata, DM Sans for supporting copy, and the existing Space Grotesk for the `caursty.` wordmark.
-- The long-scroll content uses a transparent-to-black fade that keeps the hero video visible before settling into the solid archive background.
+- The hero uses Inter Light with `public/caursty.svg`. The fixed header uses Barlow Condensed and the archive keeps its existing fonts.
+- The background fades from black into the archive. Optional visits appear in the footer.
 - About, social links, repository cards, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.
@@ -38,7 +37,6 @@ This file describes what exists now. It is not a wish list.
 - Public guestbook reads use a narrowly granted `anon` RPC without creating anonymous Auth users and load only near the viewport.
 - Anonymous owner checks are skipped, and owner-verification failures degrade to read-only rather than hiding loaded messages.
 - Turnstile protects anonymous session creation and owner magic-link requests when the public site key and server-side secret are configured.
-- The full homepage foreground from hero through footer sways as one plane with cursor position on fine pointers only.
 - The fixed preloader has been removed.
 - Lenis skips reduced-motion users, supports hash links, and cancels its animation frame on cleanup.
 - Ambient time uses the `Asia/Jakarta` timezone and updates once per minute.

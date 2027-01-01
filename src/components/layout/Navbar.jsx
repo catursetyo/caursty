@@ -22,11 +22,11 @@ export default function Navbar({ activePath, onNavigate }) {
   const visible = activePath !== '/' || scrolled;
 
   return (
-    <nav className={`site-nav ${visible ? 'site-nav--visible' : ''}`} aria-label="Primary navigation">
+    <nav className={`site-nav ${visible ? 'site-nav--visible' : ''}`} aria-label="Primary navigation" inert={!visible}>
       <a
-        href="/"
+        href={activePath === '/' ? '#home' : '/'}
         aria-label="Home"
-        onClick={(event) => handleNav(event, '/', onNavigate)}
+        onClick={activePath === '/' ? undefined : (event) => handleNav(event, '/', onNavigate)}
         className="site-nav-home soft-link"
       >
         <Home className="h-4 w-4" />

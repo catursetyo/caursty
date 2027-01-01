@@ -22,8 +22,8 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-1. Full-height hero.
-2. About and social row over a continued visual background.
+1. Full-height black hero with an optional opening screen and a six-link menu.
+2. About panel within the hero, with profile, tools and social links.
 3. Compact repository-format project grid.
 4. Optional guestbook and recent posts.
 5. Quiet footer.
@@ -89,9 +89,9 @@ Glass is not the identity. Imagery, type, spacing, and content create the identi
 
 Local families:
 
-- Space Grotesk: primary wordmark and existing route-level display text.
-- Barlow Condensed: hero menu and fixed-header navigation.
-- Inter: section labels, counters, compact metadata, and form labels.
+- Space Grotesk: route-level display text.
+- Barlow Condensed: fixed-header navigation.
+- Inter: hero navigation, section labels, counters, compact metadata, and form labels.
 - DM Sans: homepage About copy, social values, repository descriptions, guestbook content, and compact action text.
 - FiraMono Nerd Font: social platform labels only, loaded from the local Basic Latin subset in `public/fonts/`.
 
@@ -99,10 +99,10 @@ All families load locally through `@fontsource` or a checked-in subset; do not a
 
 Roles:
 
-- Wordmark/display: Space Grotesk 600–700.
+- Hero wordmark: outlined serif lettering in `public/caursty.svg`.
 - Condensed navigation: Barlow Condensed 600–700.
 - Body and supporting headings: DM Sans 300–700.
-- Metadata: Inter 400.
+- Hero: Inter 300. Other metadata: Inter 400.
 
 Guidelines:
 
@@ -111,30 +111,15 @@ Guidelines:
 - Avoid uppercase for long paragraphs.
 - Avoid very wide text lines.
 - Use a consistent heading scale across routes.
-- Keep letter spacing at `0`; the condensed navigation family supplies the intended narrow rhythm without manual tracking.
+- Use subtle tracking for the hero name, prompt and metadata. Keep the fixed navigation untracked.
 
-## Background Fade
+## Hero imagery
 
-- The hero video remains fixed behind the homepage.
-- The long-scroll layer begins transparent, reaches a translucent `#19191e` shortly below the fold, and ends as solid `#19191e`.
-- The fade must preserve readable text without creating a visible hard seam between the hero and About section.
+- Use the approved black background with a soft upper-right lens flare from `public/background/black-glare.svg`.
+- Preserve the flare on narrow screens and keep the wordmark clear of its bright center.
+- The archive fades from black to `#19191e`. The profile image remains an avatar.
 
 ## Imagery
-
-Hero:
-
-- Current sources: `public/background/hero.webm` (VP9) followed by `public/background/hero.mp4` (H.264).
-- Still fallback: `public/background/hero-poster.webp`.
-- Provide a safe focal point for desktop and mobile crops.
-- Add a dark overlay for text readability.
-- Do not use `public/profile/profile.png` as the full hero.
-- Autoplay must remain muted, inline, looped, and audio-free.
-- Reduced-motion users receive only the poster and do not download the video sources.
-
-Current crop:
-
-- Desktop uses a centered cover crop while reserving darker copy space on the left.
-- Mobile uses a right-biased crop with a stronger dark overlay behind the wordmark and menu.
 
 Projects:
 
@@ -169,7 +154,7 @@ Guestbook:
 Desktop:
 
 - Main width: 1100–1200px.
-- Two-column about/social section.
+- About opens to the right of a compact left menu. Use the original night poster as a small profile banner.
 - Compact two-column repository grid.
 - Generous section spacing.
 
@@ -177,7 +162,7 @@ Mobile:
 
 - Validate at 360px.
 - Single-column content.
-- Hero copy must remain readable.
+- Hero copy must remain readable. On narrow or short screens, let About use the full hero with its own scrolling and a close control.
 - Navigation must not require horizontal precision.
 - Tap targets should be comfortable.
 - Do not preserve desktop card heights.
@@ -186,7 +171,7 @@ Mobile:
 
 Homepage:
 
-- Hero menu may be the primary first-viewport navigation.
+- The hero menu is the primary first-viewport navigation. See [homepage behavior](../features/homepage.md).
 - Fixed nav can remain subtle or appear after the hero.
 
 Internal pages:
@@ -202,7 +187,7 @@ Allowed:
 - short first reveal,
 - subtle opacity/position entrance,
 - restrained project hover,
-- cursor-directed sway of the complete homepage foreground layer,
+- a single wordmark moving up and shrinking as the menu fades in,
 - calm route transition,
 - gentle background movement only when inexpensive.
 
@@ -221,8 +206,6 @@ Reduced-motion behavior:
 - remove nonessential transforms,
 - remove long transitions,
 - keep all content visible.
-
-Cursor sway is limited to fine pointers, moves the full foreground layer no more than 8px horizontally or 6px vertically, uses a soft trailing ease, and never applies to the fixed background media.
 
 ## Focus and Interaction
 
