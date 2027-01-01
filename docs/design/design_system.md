@@ -185,6 +185,7 @@ Internal pages:
 Allowed:
 
 - short first reveal,
+- brief mouse-driven jitter and a local ripple on the wordmark, with stationary link targets,
 - subtle opacity/position entrance,
 - restrained project hover,
 - a single wordmark moving up and shrinking as the menu fades in,

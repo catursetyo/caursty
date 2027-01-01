@@ -13,3 +13,7 @@ The opening screen shows the caursty wordmark, Catur Setyo Ragil, Surabaya, UTC 
 - The `/#about` link keeps the visitor at the hero. The menu shifts left and the profile, tools and social links enter from the right. The URL supports reload, Back, Forward and opening in a new tab.
 - On narrow or short screens, the panel replaces the menu in the same viewport. Overflow scrolls inside the panel.
 - Focus moves to the close link. The link and Escape return to the menu. Reduced motion skips the movement.
+
+## Pointer motion
+
+Mouse movement briefly shakes the identity and menu labels. The links have wide, stationary hit areas. Passing over the wordmark sends a circular ripple through the lettering. Both effects stop at rest and are disabled for touch, reduced motion and open panels.

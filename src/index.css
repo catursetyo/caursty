@@ -311,12 +311,30 @@ button {
   height: calc(var(--mark) * 142 / 530 * 0.6);
 }
 
-.home-identity h1 img {
+.home-mark {
+  position: relative;
   width: 100%;
   height: auto;
   transform: scale(0.6);
   transform-origin: bottom left;
   transition: transform var(--move);
+}
+
+.home-mark canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.home-mark:has(canvas:not([hidden])) img {
+  opacity: 0;
+}
+
+.home-identity,
+.home-menu a span,
+.home-menu a::before,
+.home-role {
+  translate: var(--shake, none);
 }
 
 .home-signature {
@@ -355,7 +373,7 @@ button {
   transform: translateY(var(--rise));
 }
 
-.home-hero[data-entered="false"] :is(h1 img, .home-signature),
+.home-hero[data-entered="false"] :is(.home-mark, .home-signature),
 .home-hero[data-entered="false"] .home-divider::before,
 .home-hero[data-entered="false"] .home-divider::after {
   transform: none;
@@ -407,7 +425,9 @@ button {
 .home-menu a {
   display: flex;
   align-items: center;
-  width: fit-content;
+  width: min(32rem, 100%);
+  padding-left: min(2rem, 5vw);
+  margin-left: max(-2rem, -5vw);
   min-height: clamp(2.75rem, 5.55svh, 3.75rem);
   font-size: clamp(1.25rem, 1.5vw, 1.625rem);
   letter-spacing: 0.035em;
@@ -468,6 +488,7 @@ button {
 }
 
 .home-hero[data-about="true"] .home-menu a {
+  width: 26vw;
   color: #b0b8c1;
 }
 

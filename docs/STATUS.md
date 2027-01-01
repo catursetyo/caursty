@@ -19,6 +19,7 @@ This file describes what exists now. It is not a wish list.
   - embedded guestbook,
   - quiet footer metadata.
 - The landing screen opens a six-link menu. The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
+- The identity and menu respond to mouse movement, with a localized ripple on the wordmark and wider link targets. Touch and reduced motion keep the static artwork.
 - The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
 - `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.

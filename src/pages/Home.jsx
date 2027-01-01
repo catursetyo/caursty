@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, ChevronRight, X } from 'lucide-react';
 import { posts } from '../data/posts';
 import { projects } from '../data/projects';
 import { socials } from '../data/socials';
+import { listenToPointer } from '../lib/landingMotion';
 import { getSiteViews } from '../lib/viewCounter';
 import Guestbook from './Guestbook';
 
@@ -129,7 +130,12 @@ function AboutPanel({ open, menuRef }) {
 function HomeHero({ onNavigate }) {
   const [entered, setEntered] = useState(showMenuInitially);
   const firstLink = useRef(null);
+  const hero = useRef(null);
   const [aboutOpen, setAboutOpen] = useState(() => window.location.hash === '#about');
+
+  useEffect(() => {
+    if (!aboutOpen) return listenToPointer(hero.current);
+  }, [aboutOpen]);
 
   useEffect(() => {
     function updateSection() {
@@ -152,12 +158,15 @@ function HomeHero({ onNavigate }) {
   }
 
   return (
-    <section id="about" className="home-hero" aria-labelledby="home-title" data-entered={entered} data-about={aboutOpen}>
+    <section ref={hero} id="about" className="home-hero" aria-labelledby="home-title" data-entered={entered} data-about={aboutOpen}>
       <p className="home-location">surabaya, indonesia <span>UTC +7</span></p>
       <div className="home-stage">
         <div className="home-identity">
           <h1 id="home-title">
-            <img src="/caursty.svg" alt="caursty." width="530" height="142" />
+            <span className="home-mark">
+              <img src="/caursty.svg" alt="caursty." width="530" height="142" />
+              <canvas width="1060" height="284" aria-hidden="true" hidden />
+            </span>
           </h1>
           <div className="home-signature">
             <div className="home-divider">
@@ -189,7 +198,7 @@ function HomeHero({ onNavigate }) {
               href={href}
               onClick={(event) => handleInternalLink(event, href, onNavigate)}
             >
-              {label}
+              <span>{label}</span>
             </a>
           ))}
           <p className="home-role" style={{ '--order': menu.length }}>
