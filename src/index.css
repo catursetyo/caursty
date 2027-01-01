@@ -482,12 +482,12 @@ html:has(.home-page) body {
 }
 
 .home-menu a:is(:hover, :focus-visible),
-.home-menu:not(:has(a:hover, a:focus-visible)) a:first-child {
+.home-hero[data-panel="false"] .home-menu:not(:has(a:hover, a:focus-visible)) a:first-child {
   color: #c9fbff;
 }
 
 .home-menu a:is(:hover, :focus-visible)::before,
-.home-menu:not(:has(a:hover, a:focus-visible)) a:first-child::before {
+.home-hero[data-panel="false"] .home-menu:not(:has(a:hover, a:focus-visible)) a:first-child::before {
   width: 2.125rem;
   margin-right: 1rem;
 }
@@ -504,6 +504,16 @@ html:has(.home-page) body {
 
 .panel-body > :first-child {
   margin-top: 0;
+}
+
+.credit-link {
+  display: grid;
+  grid-template-columns: 28% 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .experience {
@@ -1220,6 +1230,15 @@ html:has(.home-page) body {
     margin-top: 2.5svh;
     font-size: clamp(0.75rem, 3.6vw, 0.875rem);
     text-wrap: balance;
+  }
+
+  .credit-link {
+    grid-template-columns: 1fr auto;
+    gap: 0.125rem;
+  }
+
+  .credit-link svg {
+    grid-area: 1 / 2 / 3;
   }
 
   .about-lockup img {

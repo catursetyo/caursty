@@ -52,7 +52,7 @@ These are prototypes, not final architecture.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Single-screen menu with seven hash panels. |
+| `/` | Single-screen menu with eight hash panels. |
 | `/projects` | Project archive, currently a temporary GitHub link. |
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |

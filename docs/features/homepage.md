@@ -17,6 +17,7 @@ The hero menu and internal header share the order in `src/data/sections.js`.
 5. Blog (`/#blog`) shows published posts or an empty state.
 6. Guestbook (`/#guestbook`) uses the embedded form or its unavailable state.
 7. Contact (`/#contact`) lists social profiles and email.
+8. Credits (`/#credits`) acknowledges akryst and links to the fonts, icons, tools and services used by the portfolio, including Abacus.
 
 The opening screen and menu occupy one viewport. Scrolling the document cannot reveal content. Selecting a link opens the corresponding section beside the menu and hides the others. Narrow or short screens show just the selected panel. Overflow scrolls inside that panel. Keeping the same sections mounted preserves the guestbook draft.
 

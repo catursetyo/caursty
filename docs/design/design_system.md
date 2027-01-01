@@ -22,7 +22,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-The black hero has an opening screen and a seven-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
+The black hero has an opening screen and a eight-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
 
 ## Color Tokens
 

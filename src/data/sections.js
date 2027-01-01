@@ -6,4 +6,5 @@ export const sections = [
   { id: 'blog', label: 'blog' },
   { id: 'guestbook', label: 'guestbook' },
   { id: 'contact', label: 'contact' },
+  { id: 'credits', label: 'credits' },
 ];

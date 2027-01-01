@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
 import Wordmark from '../components/ui/Wordmark';
+import { credits } from '../data/credits';
 import { sections } from '../data/sections';
 import { socials } from '../data/socials';
 import { listenToPointer } from '../lib/landingMotion';
@@ -65,6 +66,36 @@ function Experience() {
         <p className="about-copy">My work spans backend development, databases and applied AI.</p>
       </div>
     </div>
+  );
+}
+
+function Credits() {
+  return (
+    <>
+      <p className="about-copy">
+        Thanks to{' '}
+        <a className="soft-link underline underline-offset-4" href="https://akry.st/" target="_blank" rel="noopener noreferrer">
+          akryst<ArrowUpRight className="inline" size={15} aria-hidden="true" />
+        </a>{' '}
+        for the inspiration behind the opening screen, the flowing letters and the way the menu opens each section.
+      </p>
+      {credits.map(({ title, links }) => (
+        <section key={title} className="mt-6">
+          <h3 className="section-label">{title}</h3>
+          <ul className="mt-2">
+            {links.map(([name, role, href]) => (
+              <li key={name}>
+                <a className="soft-link credit-link" href={href} target="_blank" rel="noopener noreferrer">
+                  <span>{name}</span>
+                  <span className="text-sm text-white/70">{role}</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   );
 }
 
@@ -232,6 +263,7 @@ export default function Home({ onNavigate }) {
     blog: <PostList onNavigate={onNavigate} />,
     guestbook: <Guestbook embedded />,
     contact: <SocialLinks />,
+    credits: <Credits />,
   };
 
   return (
