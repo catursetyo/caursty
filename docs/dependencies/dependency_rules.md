@@ -12,6 +12,7 @@
 - `@fontsource/space-grotesk`
 - `@fontsource/barlow-condensed`
 - `@fontsource/inter`
+- `@fontsource/poppins`
 - `@fontsource/dm-sans`
 - `@supabase/supabase-js`
 
@@ -87,7 +88,7 @@ A dependency may be added only when:
 ## Font Rules
 
 - Use local `@fontsource` packages; do not duplicate them with remote font requests.
-- Space Grotesk remains the portfolio wordmark and route-level display family.
+- Space Grotesk remains the route-level display family. The homepage uses Poppins Latin 300 and 400 to match the approved menu and caption proportions. Positions is used only for the seven inline wordmark outlines.
 - Barlow Condensed, Inter, and DM Sans are approved for the section-specific roles documented in `docs/design/design_system.md` because the user-supplied Figma frame depends on those distinct proportions.
 - Import only the Latin subset and weights used by the implementation.
 - Add another family only when a documented visual need cannot be met with the approved set.

@@ -120,9 +120,9 @@ function HomeHero({ active, entered, onEnter, views }) {
           </h1>
           <div className="home-signature">
             <div className="home-divider">
-              <img src="/favicon.svg" width="25" height="29" alt="" />
+              <img src="/favicon.svg" width="20" height="23" alt="" />
             </div>
-            <p>Catur Setyo Ragil</p>
+            <p>catur setyo ragil</p>
           </div>
         </div>
 
@@ -159,7 +159,7 @@ function HomeHero({ active, entered, onEnter, views }) {
 
       <div className="home-hero-meta">
         <a href={email.href}>
-          {email.value} <ArrowUpRight size={17} aria-hidden="true" />
+          {email.value} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
         <span>© {year} caursty{views !== null && ` · ${views.toLocaleString()} visits`}</span>
       </div>
@@ -252,7 +252,7 @@ export default function Home({ onNavigate }) {
               <div>
                 <p>
                   <img src="/favicon.svg" width="14" height="16" alt="" />
-                  Catur Setyo Ragil
+                  catur setyo ragil
                 </p>
                 <h2 id={`${id}-title`}>{label}</h2>
               </div>

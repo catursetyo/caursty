@@ -23,7 +23,7 @@ This file describes what exists now. It is not a wish list.
 - The fixed header appears only on internal routes.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
 - The Projects index shows the same placeholder as Home. Project entries, screenshots and unused background videos have been removed.
-- The hero uses Inter Light with `src/components/ui/Wordmark.jsx`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
+- The hero uses local Poppins Light and Regular with seven Positions outlines in `src/components/ui/Wordmark.jsx`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
 - The homepage stays within the viewport. Optional visits appear beside the copyright.
 - About, social links, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.

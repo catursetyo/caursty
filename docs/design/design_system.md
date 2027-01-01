@@ -84,7 +84,8 @@ Local families:
 
 - Space Grotesk: route-level display text in 400, 600 and 700.
 - Barlow Condensed: fixed-header navigation.
-- Inter: hero navigation, section labels, counters, compact metadata, and form labels.
+- Poppins: homepage navigation, identity, entry prompt and corner labels.
+- Inter: section labels, panel metadata and form labels.
 - DM Sans: homepage About copy, social values, guestbook content, and compact action text.
 - FiraMono Nerd Font: social platform labels only, loaded from the local Basic Latin subset in `public/fonts/`.
 
@@ -92,10 +93,10 @@ All families load locally through `@fontsource` or a checked-in subset; do not a
 
 Roles:
 
-- Hero wordmark: seven serif outlines without punctuation in `src/components/ui/Wordmark.jsx`.
+- Hero wordmark: seven outlines from [Positions by arixbored](https://www.dafont.com/positions.font) without punctuation in `src/components/ui/Wordmark.jsx`.
 - Condensed navigation: Barlow Condensed 700.
 - Body and supporting headings: DM Sans 300–400.
-- Hero: Inter 300. Other metadata: Inter 400.
+- Hero: Poppins 300 for menu links and 400 for the lowercase signature, prompts and metadata. The corner labels use 12px primary and 10px secondary text at the default root size.
 
 Guidelines:
 
