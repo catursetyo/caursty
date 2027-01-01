@@ -28,15 +28,6 @@ const skills = [
 const email = socials.find((social) => social.label === 'email');
 const year = new Date().getFullYear();
 
-function showMenuInitially() {
-  if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
-  try {
-    return sessionStorage.getItem('caursty:entered') === 'yes';
-  } catch {
-    return true;
-  }
-}
-
 function About() {
   return (
     <>
@@ -95,15 +86,30 @@ function HomeHero({ active, entered, onEnter, views }) {
   function enter() {
     onEnter();
     requestAnimationFrame(() => firstLink.current?.focus({ preventScroll: true }));
-    try {
-      sessionStorage.setItem('caursty:entered', 'yes');
-    } catch {
-      // Storage can be disabled while the page is open.
-    }
   }
 
+  useEffect(() => {
+    if (entered) return;
+    function continueOnEnter(event) {
+      if (event.key === 'Enter' && event.target === document.body) {
+        hero.current.querySelector('.home-continue').click();
+      }
+    }
+    window.addEventListener('keydown', continueOnEnter);
+    return () => window.removeEventListener('keydown', continueOnEnter);
+  }, [entered]);
+
   return (
-    <section ref={hero} className="home-hero" aria-labelledby="home-title" data-entered={entered} data-panel={Boolean(active)}>
+    <section
+      ref={hero}
+      className="home-hero"
+      aria-labelledby="home-title"
+      data-entered={entered}
+      data-panel={Boolean(active)}
+      onClick={(event) => {
+        if (!entered && !event.target.closest('a, button')) enter();
+      }}
+    >
       {sections.map(({ id }) => <span key={id} id={id} className="absolute top-0" aria-hidden="true" />)}
       <div className="home-backdrop" aria-hidden="true" />
       <p className="home-location">surabaya, indonesia <span>UTC +7</span></p>
@@ -128,7 +134,8 @@ function HomeHero({ active, entered, onEnter, views }) {
           aria-hidden={entered}
           aria-controls="home-menu"
         >
-          click to continue <ChevronRight size={18} strokeWidth={1.4} aria-hidden="true" />
+          <span>click to continue <ChevronRight size={16} strokeWidth={1.4} aria-hidden="true" /></span>
+          <small>or press enter</small>
         </button>
 
         <nav data-lenis-prevent="" id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
@@ -162,10 +169,18 @@ function HomeHero({ active, entered, onEnter, views }) {
 
 export default function Home({ onNavigate }) {
   const [views, setViews] = useState(null);
-  const [entered, setEntered] = useState(showMenuInitially);
-  const [active, setActive] = useState(currentSection);
+  const [active, setActive] = useState(() =>
+    performance.getEntriesByType('navigation')[0]?.type === 'reload' ? undefined : currentSection()
+  );
+  const [entered, setEntered] = useState(Boolean(active));
   const closeLink = useRef(null);
   const lastSection = useRef(null);
+
+  useEffect(() => {
+    if (!entered && (currentSection() || window.location.hash === '#home')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }, [entered]);
 
   useEffect(() => {
     getSiteViews().then(({ count }) => setViews(count));

@@ -14,8 +14,8 @@ This file describes what exists now. It is not a wish list.
 - The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact. Resume remains available at `/resume`.
 - Every menu link opens an in-place panel. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.
-- The intro is skipped for hash links, reduced motion and repeat visits after entry in the same tab session.
-- Mouse speed controls a damped shake of the lens flare background only. Two continuous waves bend the SVG outlines across the full wordmark, including the dot, without pointer input. Reduced motion disables both effects.
+- Reloading Home returns to Click to Continue. Direct section links open their panels. Each of the seven letters lifts and turns pale blue on hover.
+- Mouse speed controls a damped shake of the lens flare background only. Two continuous waves bend the SVG outlines across the full wordmark without pointer input. Reduced motion disables both effects.
 - The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
 - `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.

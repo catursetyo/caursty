@@ -7,7 +7,7 @@ The current application is a Vite + React single-page application.
 Important files:
 
 - `src/App.jsx`: manual route shell and loading state.
-- `src/pages/Home.jsx`: homepage composition, session-scoped menu reveal and hash-driven section panels.
+- `src/pages/Home.jsx`: homepage composition, opening screen and hash-driven section panels.
 - `src/data/sections.js`: shared menu order.
 - `src/lib/landingMotion.js`: damped mouse response.
 - `src/pages/Projects.jsx`: temporary project archive notice.
@@ -45,7 +45,7 @@ These are prototypes, not final architecture.
 - React Router.
 - Shared layout containing navigation and global background.
 - Route-aware scroll handling.
-- No blocking loader; the optional intro is session-scoped.
+- Home returns to the opening screen on refresh. Direct section links bypass it.
 - Global not-found route.
 - Error-safe external integrations.
 
