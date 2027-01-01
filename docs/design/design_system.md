@@ -82,7 +82,7 @@ Glass is not the identity. Imagery, type, spacing, and content create the identi
 
 Local families:
 
-- Space Grotesk: route-level display text.
+- Space Grotesk: route-level display text in 400, 600 and 700.
 - Barlow Condensed: fixed-header navigation.
 - Inter: hero navigation, section labels, counters, compact metadata, and form labels.
 - DM Sans: homepage About copy, social values, guestbook content, and compact action text.
@@ -93,8 +93,8 @@ All families load locally through `@fontsource` or a checked-in subset; do not a
 Roles:
 
 - Hero wordmark: outlined serif lettering in `public/caursty.svg`.
-- Condensed navigation: Barlow Condensed 600–700.
-- Body and supporting headings: DM Sans 300–700.
+- Condensed navigation: Barlow Condensed 700.
+- Body and supporting headings: DM Sans 300–400.
 - Hero: Inter 300. Other metadata: Inter 400.
 
 Guidelines:

@@ -23,7 +23,7 @@ This file describes what exists now. It is not a wish list.
 - Primary navigation appears after the homepage hero and remains visible on internal routes.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
 - The Projects index shows the same placeholder as Home. Project entries, screenshots and unused background videos have been removed.
-- The hero uses Inter Light with `public/caursty.svg`. The fixed header uses Barlow Condensed and the archive keeps its existing fonts.
+- The hero uses Inter Light with `public/caursty.svg`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
 - The background fades from black into the archive. Optional visits appear in the footer.
 - About, social links, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
