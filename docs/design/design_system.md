@@ -22,13 +22,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-1. Full-height hero.
-2. About and social row over a continued visual background.
-3. Compact repository-format project grid.
-4. Optional guestbook and recent posts.
-5. Quiet footer.
-
-The homepage is not a dashboard.
+The black hero has an opening screen and an eight-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
 
 ## Color Tokens
 
@@ -71,7 +65,6 @@ Base:
 Use for:
 
 - compact navigation,
-- project cards,
 - guestbook rows,
 - status chips,
 - small functional panels.
@@ -89,20 +82,21 @@ Glass is not the identity. Imagery, type, spacing, and content create the identi
 
 Local families:
 
-- Space Grotesk: primary wordmark and existing route-level display text.
-- Barlow Condensed: hero menu and fixed-header navigation.
-- Inter: section labels, counters, compact metadata, and form labels.
-- DM Sans: homepage About copy, social values, repository descriptions, guestbook content, and compact action text.
+- Space Grotesk: route-level display text in 400, 600 and 700.
+- Barlow Condensed: fixed-header navigation.
+- Poppins: homepage navigation, identity, entry prompt and corner labels.
+- Inter: section labels, panel metadata and form labels.
+- DM Sans: homepage About copy, social values, guestbook content, and compact action text.
 - FiraMono Nerd Font: social platform labels only, loaded from the local Basic Latin subset in `public/fonts/`.
 
 All families load locally through `@fontsource` or a checked-in subset; do not add a remote Google Fonts request. Import only the Latin subset and weights used by the interface.
 
 Roles:
 
-- Wordmark/display: Space Grotesk 600–700.
-- Condensed navigation: Barlow Condensed 600–700.
-- Body and supporting headings: DM Sans 300–700.
-- Metadata: Inter 400.
+- Hero wordmark: seven outlines from [Positions by arixbored](https://www.dafont.com/positions.font) without punctuation in `src/components/ui/Wordmark.jsx`.
+- Condensed navigation: Barlow Condensed 700.
+- Body and supporting headings: DM Sans 300–400.
+- Hero: Poppins 300 for menu links and 400 for the lowercase signature, prompts and metadata. The corner labels use 12px primary and 10px secondary text at the default root size.
 
 Guidelines:
 
@@ -111,41 +105,17 @@ Guidelines:
 - Avoid uppercase for long paragraphs.
 - Avoid very wide text lines.
 - Use a consistent heading scale across routes.
-- Keep letter spacing at `0`; the condensed navigation family supplies the intended narrow rhythm without manual tracking.
+- Use subtle tracking for the hero name, prompt and metadata. Keep the fixed navigation untracked.
 
-## Background Fade
+## Hero imagery
 
-- The hero video remains fixed behind the homepage.
-- The long-scroll layer begins transparent, reaches a translucent `#19191e` shortly below the fold, and ends as solid `#19191e`.
-- The fade must preserve readable text without creating a visible hard seam between the hero and About section.
+- Use the approved black background with a soft upper-right lens flare from `public/background/black-glare.svg`.
+- Preserve the flare on narrow screens and keep the wordmark clear of its bright center.
+- The archive fades from black to `#19191e`. The profile image remains an avatar.
 
 ## Imagery
 
-Hero:
-
-- Current sources: `public/background/hero.webm` (VP9) followed by `public/background/hero.mp4` (H.264).
-- Still fallback: `public/background/hero-poster.webp`.
-- Provide a safe focal point for desktop and mobile crops.
-- Add a dark overlay for text readability.
-- Do not use `public/profile/profile.png` as the full hero.
-- Autoplay must remain muted, inline, looped, and audio-free.
-- Reduced-motion users receive only the poster and do not download the video sources.
-
-Current crop:
-
-- Desktop uses a centered cover crop while reserving darker copy space on the left.
-- Mobile uses a right-biased crop with a stronger dark overlay behind the wordmark and menu.
-
-Projects:
-
-- Homepage cards show owner/repository, description, and primary language only.
-- Repository cards use compact DM Sans copy, Inter language metadata, a thin border, and a restrained translucent surface.
-- Keep project screenshots on `/projects` and future case-study routes.
-- Use real screenshots.
-- Preserve aspect ratio.
-- Define dimensions or `aspect-ratio`.
-- Lazy-load below-the-fold media.
-- Do not hide screenshots behind decorative masks that prevent inspection.
+Projects are temporarily unpublished. Show a short update and a link to Catur’s GitHub profile. When the archive returns, use real screenshots with explicit dimensions.
 
 Avatar:
 
@@ -169,15 +139,14 @@ Guestbook:
 Desktop:
 
 - Main width: 1100–1200px.
-- Two-column about/social section.
-- Compact two-column repository grid.
+- Each section opens to the right of a compact left menu. Use the original night poster as a small profile banner.
 - Generous section spacing.
 
 Mobile:
 
 - Validate at 360px.
 - Single-column content.
-- Hero copy must remain readable.
+- Hero copy must remain readable. On narrow or short screens, let the selected section use the full hero with its own scrolling and a close control.
 - Navigation must not require horizontal precision.
 - Tap targets should be comfortable.
 - Do not preserve desktop card heights.
@@ -186,8 +155,8 @@ Mobile:
 
 Homepage:
 
-- Hero menu may be the primary first-viewport navigation.
-- Fixed nav can remain subtle or appear after the hero.
+- The hero menu is the primary first-viewport navigation. See [homepage behavior](../features/homepage.md).
+- Reserve fixed navigation for internal routes.
 
 Internal pages:
 
@@ -200,9 +169,11 @@ Internal pages:
 Allowed:
 
 - short first reveal,
+- damped mouse-driven background jitter and a continuous water distortion across the whole wordmark, with stationary link targets,
 - subtle opacity/position entrance,
-- restrained project hover,
-- cursor-directed sway of the complete homepage foreground layer,
+- a short crossfade with a slide for the incoming panel,
+- individual letters lifting and turning pale blue on hover,
+- a single wordmark moving up and shrinking as the menu fades in,
 - calm route transition,
 - gentle background movement only when inexpensive.
 
@@ -221,8 +192,6 @@ Reduced-motion behavior:
 - remove nonessential transforms,
 - remove long transitions,
 - keep all content visible.
-
-Cursor sway is limited to fine pointers, moves the full foreground layer no more than 8px horizontally or 6px vertically, uses a soft trailing ease, and never applies to the fixed background media.
 
 ## Focus and Interaction
 
@@ -253,5 +222,5 @@ Hover may enhance an element, but focus must expose the same action.
 - No horizontal overflow at 360px.
 - Focus is visible.
 - Reduced-motion mode is calm and usable.
-- Project screenshots are inspectable.
+- The temporary Projects message includes a working GitHub profile link.
 - The page does not look like an exact clone of the reference.

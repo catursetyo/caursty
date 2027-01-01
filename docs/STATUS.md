@@ -1,8 +1,8 @@
 # Current Implementation Status
 
-Reviewed branch: `main`
+Reviewed branch: `dev`
 Reviewed state: current working tree
-Status date: 2026-11-13
+Status date: 2027-01-02
 
 This file describes what exists now. It is not a wish list.
 
@@ -10,26 +10,22 @@ This file describes what exists now. It is not a wish list.
 
 - Vite + React application remains intact.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
-- Project and social content live in `src/data/` modules.
-- Homepage now has an image-led long-scroll composition with:
-  - an owner-supplied video hero with a still poster,
-  - compact hero navigation,
-  - about and social sections,
-  - a compact repository-format project grid,
-  - embedded guestbook,
-  - quiet footer metadata.
-- Hero uses `public/background/hero.webm` (VP9, 1.57 MB) with `public/background/hero.mp4` (H.264, 2.77 MB) fallback.
-- `public/background/hero-poster.webp` provides the initial, failure, and reduced-motion background.
-- Both video sources are 1920 × 1080, 30 fps, about 21 seconds, and contain no audio stream.
+- Blog and social content live in `src/data/` modules.
+- The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact, Credits. Resume remains available at `/resume`.
+- Menu panels crossfade in place and only the current panel accepts input. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
+- Experience uses verified study details. Achievements is intentionally empty pending real entries.
+- Reloading Home returns to Click to Continue. Direct section links open their panels. Each of the seven letters lifts and turns pale blue on hover.
+- Mouse speed controls a damped shake of the lens flare background only. Two continuous waves bend the SVG outlines across the full wordmark without pointer input. Reduced motion disables both effects.
+- The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
-- About displays the local technology icons from `public/icons/` in the requested stack order.
+- `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.
 - Social platform labels use a Basic Latin WOFF2 subset of FiraMono Nerd Font from `public/fonts/`.
-- Primary navigation appears after the homepage hero and remains visible on internal routes.
+- The fixed header appears only on internal routes.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
-- Projects index uses inspectable screenshots and a responsive list layout.
-- The homepage landing sections now use the approved Figma typography roles: Barlow Condensed for navigation, Inter for metadata, DM Sans for supporting copy, and the existing Space Grotesk for the `caursty.` wordmark.
-- The long-scroll content uses a transparent-to-black fade that keeps the hero video visible before settling into the solid archive background.
-- About, social links, repository cards, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
+- The Projects index shows the same placeholder as Home. Project entries, screenshots and unused background videos have been removed.
+- The hero uses local Poppins Light and Regular with seven Positions outlines in `src/components/ui/Wordmark.jsx`. The fixed header uses Barlow Condensed. Only the font weights in use are bundled.
+- The homepage stays within the viewport. The bottom-right line shows total visits under the email, or “— visits” without a count.
+- About, social links, and guestbook rows now share the compact type hierarchy and restrained opacity treatment from the approved landing frame.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.
 - Supabase guestbook migrations now provide immediately published shared messages, anonymous likes, and one-level owner replies when public Supabase credentials are configured.
@@ -38,11 +34,10 @@ This file describes what exists now. It is not a wish list.
 - Public guestbook reads use a narrowly granted `anon` RPC without creating anonymous Auth users and load only near the viewport.
 - Anonymous owner checks are skipped, and owner-verification failures degrade to read-only rather than hiding loaded messages.
 - Turnstile protects anonymous session creation and owner magic-link requests when the public site key and server-side secret are configured.
-- The full homepage foreground from hero through footer sways as one plane with cursor position on fine pointers only.
 - The fixed preloader has been removed.
 - Lenis skips reduced-motion users, supports hash links, and cancels its animation frame on cleanup.
 - Ambient time uses the `Asia/Jakarta` timezone and updates once per minute.
-- The counter preserves a valid count of zero.
+- Abacus counts the first Home load per document on both production hostnames. Local and preview builds read the same count without incrementing it. Zero is preserved.
 - Basic title, description, theme color, and Open Graph metadata are configured.
 - The browser title is `caursty`.
 - Unknown application paths render a dedicated NotFound page, and Cloudflare Pages provides the production SPA fallback.
@@ -56,7 +51,6 @@ This file describes what exists now. It is not a wish list.
 - Project case-study routes and contribution details.
 - Final resume PDF or public URL.
 - Applying the latest public-read migration and configuring Supabase Turnstile plus the Cloudflare crawler rule in production.
-- Final view-counter provider decision.
 - Social-preview artwork.
 
 ## Known Problems
@@ -68,16 +62,9 @@ This file describes what exists now. It is not a wish list.
 
 ### Content
 
-- Project summaries are not complete case studies.
-- Personal contribution, challenge, result, and learning fields are incomplete.
+- Projects are intentionally unpublished until new material is ready.
 - Blog data is empty; its routes are intentionally promoted without filler content.
 - The real resume file is not configured.
-
-### Counter
-
-- Provider choice and counting semantics are not final.
-- Counter documentation and environment-variable naming still need one final contract.
-- Timeout and privacy behavior are not implemented.
 
 ### Guestbook
 
@@ -93,13 +80,11 @@ This file describes what exists now. It is not a wish list.
 4. Add the final public resume file.
 5. Add the final social-preview image.
 6. Apply the guestbook migration and configure Supabase Auth, redirect URLs, and production CAPTCHA.
-7. Finalize the view-counter provider contract.
-8. Run final accessibility, performance, and cross-browser audits.
+7. Run final accessibility, performance, and cross-browser audits.
 
 ## Blocked Decisions
 
 - Supabase project URL and publishable key for each deployment environment.
-- Whether the counter shares the guestbook backend or uses an external service.
 - Final CV file name and public path.
 
 ## Update Rule

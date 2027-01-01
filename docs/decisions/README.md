@@ -17,8 +17,9 @@ Decision records capture choices that should not be repeatedly reopened without 
 | [`002`](002-hero-asset.md) | Use an original optimized still image for the V1 hero. | Superseded |
 | [`003`](003-guestbook-persistence.md) | Require shared backend persistence before public guestbook launch. | Accepted |
 | [`004`](004-view-counter.md) | Keep view counter provider-neutral and optional. | Accepted |
-| [`005`](005-video-hero.md) | Use optimized video sources with a still poster fallback. | Accepted |
+| [`005`](005-video-hero.md) | Use optimized video sources with a still poster fallback. | Superseded |
 | [`006`](006-cloudflare-pages.md) | Deploy the static application with Cloudflare Pages. | Accepted |
+| [`007`](007-static-landing.md) | Use the approved SVG landing artwork and a native menu. | Accepted |
 
 ## Template
 

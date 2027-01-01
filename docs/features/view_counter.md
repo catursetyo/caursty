@@ -1,113 +1,21 @@
 # View Counter
 
-## Goal
+Home displays total visits under the email. A visit is the first load of Home in a browser document on `caursty.dev` or `www.caursty.dev`. A reload counts again. This is a public page counter, not a count of unique people or a historical traffic report.
 
-Show a small optional visit count that supports the personal-archive mood.
+## Endpoint
 
-The counter is decorative metadata, not a core feature.
+[Abacus](https://v2.jasoncameron.dev/abacus/) stores the shared `caursty.dev/home` counter.
 
-## Provider Rule
+- Live domains call `https://abacus.jasoncameron.dev/hit/caursty.dev/home` to increment and read.
+- Local development, previews and other hosts call `https://abacus.jasoncameron.dev/get/caursty.dev/home` to read only.
+- Leave `VITE_ABACUS_URL` blank for these defaults. A public URL override replaces both endpoints on that build. Never include a secret.
 
-The UI and client helper must be provider-neutral.
+## Behavior
 
-Do not couple component logic to one service response shape. Normalize the result in `src/lib/viewCounter.js`.
+`src/lib/viewCounter.js` shares one request per document across Strict Mode effects, panel navigation and Home remounts. It returns `{ count, error }` and accepts a nonnegative integer or decimal integer string in `value`, `count` or `visits`. Zero displays as `0 visits`, one as `1 visit` and larger totals as `1,482 visits`.
 
-Possible providers:
+Home renders immediately. It shows `— visits` while loading and on invalid responses, network failure or a five-second timeout. No automatic retry is made because a timed-out increment may already have succeeded.
 
-- the same backend used by guestbook,
-- a public counting service,
-- a simple serverless endpoint.
+## Privacy and limits
 
-Provider selection must be recorded in a decision document before production integration.
-
-## Client Contract
-
-```js
-{
-  count: number | null,
-  error: string | null
-}
-```
-
-A valid count of `0` must remain `0`.
-
-Correct normalization pattern:
-
-```js
-const count = Number(rawValue);
-
-return {
-  count: Number.isFinite(count) ? count : null,
-  error: null,
-};
-```
-
-Do not use:
-
-```js
-Number(rawValue) || null
-```
-
-## UI
-
-Examples:
-
-```text
-1,482 visits / v2
-```
-
-or when unavailable:
-
-```text
--- visits / v2
-```
-
-The UI may hide the count completely if failure would look cleaner.
-
-## Counting Semantics
-
-Document whether the value means:
-
-- requests,
-- page loads,
-- sessions,
-- unique anonymous visitors,
-- homepage views,
-- all-route views.
-
-Do not label page loads as unique visitors without deduplication.
-
-## Privacy
-
-- Do not fingerprint visitors.
-- Do not expose IP information.
-- Use only the minimum anonymous identifier required by the selected counting semantics.
-
-## Failure Rules
-
-- Counter request must not block hero rendering.
-- Use a short timeout if the provider can hang.
-- Failure does not produce a global error.
-- Avoid repeated increments caused by rerenders.
-- Do not increment once per second or once per component mount in development Strict Mode without protection.
-
-## Environment
-
-Prefer a generic endpoint name:
-
-```text
-VITE_VIEW_COUNTER_URL=
-```
-
-If the counter uses the shared API, use `VITE_API_BASE_URL` and a fixed `/api/views` path instead.
-
-Do not maintain two different environment-variable names for the same endpoint.
-
-## Acceptance Criteria
-
-- Zero displays correctly.
-- A view is not accidentally counted multiple times per intended event.
-- Error fallback works.
-- Counter does not delay content.
-- Semantics are documented.
-- Provider can be replaced without rewriting Home.
+The browser contacts the provider directly without cookies, a referrer or an app-generated visitor ID. The provider sees network metadata including the IP address. Public increments, bots, blocked requests and provider downtime can affect accuracy. See [ADR 004](../decisions/004-view-counter.md).

@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, BookOpen } from 'lucide-react';
-import { posts } from '../data/posts';
-import { projects } from '../data/projects';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
+import Wordmark from '../components/ui/Wordmark';
+import { credits } from '../data/credits';
+import { sections } from '../data/sections';
 import { socials } from '../data/socials';
+import { listenToPointer } from '../lib/landingMotion';
 import { getSiteViews } from '../lib/viewCounter';
+import { PostList } from './Blog';
+import { SocialLinks } from './Contact';
 import Guestbook from './Guestbook';
-
-const menu = [
-  ['about me', '#about'],
-  ['projects', '/projects'],
-  ['blog', '/blog'],
-  ['others', '#guestbook'],
-];
+import { ProjectPlaceholder } from './Projects';
 
 const skills = [
   ['JavaScript', '/icons/js.svg'],
@@ -28,203 +26,260 @@ const skills = [
   ['PyTorch', '/icons/pytorch.svg'],
   ['TensorFlow', '/icons/tensorflow.svg'],
 ];
-const languageColors = {
-  Python: '#3572a5',
-  'Next.js': '#f1f1f1',
-  React: '#61dafb',
-};
+const email = socials.find((social) => social.label === 'email');
 
-export default function Home({ onNavigate }) {
-  const [views, setViews] = useState(null);
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function About() {
+  return (
+    <>
+      <div className="about-lockup">
+        <img src="/profile/profile.png" alt="Catur Setyo Ragil" width="100" height="100" loading="lazy" />
+        <div>
+          <p className="about-intro">hey, i'm</p>
+          <p className="about-name">caur.</p>
+        </div>
+      </div>
+      <p className="about-copy">
+        I build practical backend, data, and AI systems while studying Information Technology at Institut
+        Teknologi Sepuluh Nopember.
+      </p>
+      <ul className="tech-list" aria-label="Core tools">
+        {skills.map(([name, icon]) => (
+          <li key={name} title={name}>
+            <img src={icon} alt={name} width="28" height="28" loading="lazy" />
+          </li>
+        ))}
+      </ul>
+      <h3 className="section-label">find me at</h3>
+      <SocialLinks />
+    </>
+  );
+}
+
+function Experience() {
+  return (
+    <div className="experience">
+      <GraduationCap size={24} strokeWidth={1.4} aria-hidden="true" />
+      <div>
+        <p className="section-label">current studies</p>
+        <h3>Information Technology</h3>
+        <p>Institut Teknologi Sepuluh Nopember</p>
+        <p className="about-copy">My work spans backend development, databases and applied AI.</p>
+      </div>
+    </div>
+  );
+}
+
+function Credits() {
+  return (
+    <>
+      <p className="about-copy">
+        Thanks to{' '}
+        <a className="soft-link underline underline-offset-4" href="https://akry.st/" target="_blank" rel="noopener noreferrer">
+          akryst<ArrowUpRight className="inline" size={15} aria-hidden="true" />
+        </a>{' '}
+        for the inspiration behind the opening screen, the flowing letters and the way the menu opens each section.
+      </p>
+      {credits.map(({ title, links }) => (
+        <section key={title} className="mt-6">
+          <h3 className="section-label">{title}</h3>
+          <ul className="mt-2">
+            {links.map(([name, role, href]) => (
+              <li key={name}>
+                <a className="soft-link credit-link" href={href} target="_blank" rel="noopener noreferrer">
+                  <span>{name}</span>
+                  <span className="text-sm text-white/70">{role}</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+function currentSection() {
+  const hash = window.location.hash.slice(1);
+  if (hash === 'work') return 'projects';
+  return sections.find(({ id }) => id === hash)?.id;
+}
+
+function HomeHero({ active, entered, onEnter, views }) {
+  const firstLink = useRef(null);
+  const hero = useRef(null);
 
   useEffect(() => {
-    getSiteViews().then(({ count }) => setViews(count));
-  }, []);
+    if (!active) return listenToPointer(hero.current);
+  }, [active]);
+
+  function enter() {
+    onEnter();
+    requestAnimationFrame(() => firstLink.current?.focus({ preventScroll: true }));
+  }
+
+  useEffect(() => {
+    if (entered) return;
+    function continueOnEnter(event) {
+      if (event.key === 'Enter' && event.target === document.body) {
+        hero.current.querySelector('.home-continue').click();
+      }
+    }
+    window.addEventListener('keydown', continueOnEnter);
+    return () => window.removeEventListener('keydown', continueOnEnter);
+  }, [entered]);
 
   return (
-    <section className="home-page" onPointerMove={handlePageSway} onPointerLeave={resetPageSway}>
-      <div className="home-bg" aria-hidden="true">
-        {!reducedMotion && (
-          <video autoPlay muted loop playsInline preload="metadata" poster="/background/hero-poster.webp" className="home-bg-media">
-            <source src="/background/hero.webm" type="video/webm" />
-            <source src="/background/hero.mp4" type="video/mp4" />
-          </video>
-        )}
-      </div>
-
-      <div className="home-content">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero-copy">
-          <h1 id="home-title" className="home-logo">caursty<span>.</span></h1>
-          <p className="home-role">IT student · backend developer · AI engineer</p>
-
-          <nav className="home-menu" aria-label="Home sections">
-            {menu.map(([label, href], index) => (
-              <a
-                key={href}
-                className="home-menu-link soft-link"
-                href={href}
-                onClick={(event) => handleInternalLink(event, href, onNavigate)}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <strong>{label}</strong>
-              </a>
-            ))}
-          </nav>
-          <p className="home-scroll-note">scroll to explore</p>
+    <section
+      ref={hero}
+      className="home-hero"
+      aria-labelledby="home-title"
+      data-entered={entered}
+      data-panel={Boolean(active)}
+      onClick={(event) => {
+        if (!entered && !event.target.closest('a, button')) enter();
+      }}
+    >
+      {sections.map(({ id }) => <span key={id} id={id} className="absolute top-0" aria-hidden="true" />)}
+      <div className="home-backdrop" aria-hidden="true" />
+      <p className="home-location">surabaya, indonesia <span>UTC +7</span></p>
+      <div className="home-stage">
+        <div className="home-identity">
+          <h1 id="home-title">
+            <Wordmark paused={Boolean(active)} />
+          </h1>
+          <div className="home-signature">
+            <div className="home-divider">
+              <img src="/favicon.svg" width="20" height="23" alt="" />
+            </div>
+            <p>catur setyo ragil</p>
+          </div>
         </div>
 
-        <div className="home-hero-meta">
-          <p>based in surabaya, indonesia</p>
-          <p>{views !== null ? `${views.toLocaleString()} visits` : 'independent archive'} <span>/ v1</span></p>
-        </div>
-      </section>
+        <button
+          type="button"
+          className="home-continue"
+          onClick={enter}
+          disabled={entered}
+          aria-hidden={entered}
+          aria-controls="home-menu"
+        >
+          <span>click to continue <ChevronRight size={16} strokeWidth={1.4} aria-hidden="true" /></span>
+          <small>or press enter</small>
+        </button>
 
-      <div className="home-scroll">
-        <section id="about" className="home-section home-two-col home-about">
-          <div>
-            <p className="section-label">about me</p>
-            <div className="about-lockup">
-              <img src="/profile/profile.png" alt="Catur Setyo Ragil" width="100" height="100" loading="lazy" />
-              <div>
-                <p className="about-intro">hey, i'm</p>
-                <h2>caur.</h2>
-              </div>
-            </div>
-            <p className="about-copy">
-              I build practical backend, data, and AI systems while studying Information Technology at Institut
-              Teknologi Sepuluh Nopember.
-            </p>
-            <ul className="tech-list" aria-label="Core tools">
-              {skills.map(([name, icon]) => (
-                <li key={name} title={name}>
-                  <img src={icon} alt={name} width="28" height="28" loading="lazy" />
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="section-label">find me at</p>
-            <div className="social-list">
-              {socials.map((social) => (
-                <a
-                  key={social.label}
-                  className="soft-link social-row"
-                  href={social.href}
-                  target={social.href.startsWith('http') ? '_blank' : undefined}
-                  rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                >
-                  <span className="social-label">{social.label}</span>
-                  <span className="social-slash" aria-hidden="true">/</span>
-                  <strong>{social.value}</strong>
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="work" className="home-section home-work">
-          <p className="section-label">my work</p>
-
-          <div className="repo-grid">
-            {projects.map((project) => {
-              const href = project.externalUrl || project.githubUrl || '/projects';
-              const external = Boolean(project.externalUrl || project.githubUrl);
-
-              return (
-                <a
-                  key={project.id}
-                  className="repo-card soft-link"
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  onClick={(event) => {
-                    if (!external) handleInternalLink(event, href, onNavigate);
-                  }}
-                  style={{ '--repo-language': languageColors[project.techStack[0]] || 'var(--accent)' }}
-                >
-                  <div className="repo-card-header">
-                    <BookOpen aria-hidden="true" />
-                    <span>catursetyo</span>
-                    <span className="repo-slash" aria-hidden="true">/</span>
-                    <strong>{project.id}</strong>
-                  </div>
-                  <p>{project.description}</p>
-                  <footer>
-                    <span aria-hidden="true" />
-                    {project.techStack[0]}
-                  </footer>
-                </a>
-              );
-            })}
-          </div>
-
-          <p className="repo-note">
-            also check the full{' '}
-            <a className="soft-link" href="/projects" onClick={(event) => handleInternalLink(event, '/projects', onNavigate)}>
-              project archive
+        <nav data-lenis-prevent="" id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
+          {sections.map(({ id, label }, index) => (
+            <a
+              key={id}
+              ref={index === 0 ? firstLink : null}
+              aria-controls={`${id}-panel`}
+              aria-expanded={active === id}
+              style={{ '--order': index }}
+              href={`#${id}`}
+            >
+              <span>{label}</span>
             </a>
+          ))}
+          <p className="home-role" style={{ '--order': sections.length }}>
+            IT student · backend&nbsp;developer · AI&nbsp;engineer
           </p>
-        </section>
-
-        <section id="guestbook" className={`home-section home-bottom ${posts.length ? 'home-two-col' : ''}`}>
-          <Guestbook embedded />
-
-          {posts.length > 0 && (
-            <aside>
-              <p className="section-label">recent posts</p>
-              <div className="post-list">
-                {posts.slice(0, 4).map((post) => (
-                  <a
-                    key={post.slug}
-                    className="soft-link post-row"
-                    href={`/blog/${post.slug}`}
-                    onClick={(event) => handleInternalLink(event, `/blog/${post.slug}`, onNavigate)}
-                  >
-                    <span>
-                      <strong>{post.title}</strong>
-                      <small>{post.tags.join(' · ')}</small>
-                    </span>
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            </aside>
-          )}
-        </section>
-
-        <footer className="home-footer">
-          <span>Catur Setyo Ragil</span>
-          <span>Surabaya, ID</span>
-          <span>© 2026</span>
-        </footer>
+        </nav>
       </div>
+
+      <div className="home-hero-meta">
+        <a href={email.href}>
+          {email.value} <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+        <span>{views?.toLocaleString('en-US') ?? '—'} {views === 1 ? 'visit' : 'visits'}</span>
       </div>
     </section>
   );
 }
 
-function handleInternalLink(event, href, onNavigate) {
-  if (!href.startsWith('/') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  onNavigate(href);
-}
-
-function handlePageSway(event) {
-  if (event.pointerType !== 'mouse') return;
-
-  const x = event.clientX / window.innerWidth - 0.5;
-  const y = event.clientY / window.innerHeight - 0.5;
-
-  event.currentTarget.style.setProperty(
-    '--page-sway-transform',
-    `translate3d(${x * 16}px, ${y * 12}px, 0) rotate(${x * 0.14}deg)`,
+export default function Home({ onNavigate }) {
+  const [views, setViews] = useState(null);
+  const [active, setActive] = useState(() =>
+    performance.getEntriesByType('navigation')[0]?.type === 'reload' ? undefined : currentSection()
   );
-}
+  const [entered, setEntered] = useState(Boolean(active));
+  const closeLink = useRef(null);
+  const lastSection = useRef(null);
 
-function resetPageSway(event) {
-  event.currentTarget.style.removeProperty('--page-sway-transform');
+  useEffect(() => {
+    if (!entered && (currentSection() || window.location.hash === '#home')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }, [entered]);
+
+  useEffect(() => {
+    getSiteViews().then(({ count }) => setViews(count));
+    function update() {
+      setEntered(true);
+      setActive(currentSection());
+    }
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!active) {
+      if (lastSection.current) {
+        document.querySelector(`#home-menu a[href="#${lastSection.current}"]`)?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    lastSection.current = active;
+    document.getElementById(`${active}-panel`).scrollTop = 0;
+    closeLink.current.focus({ preventScroll: true });
+
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') window.location.hash = 'home';
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [active]);
+
+  const content = {
+    about: <About />,
+    projects: <ProjectPlaceholder />,
+    experience: <Experience />,
+    achievements: <p className="about-copy">No achievements published yet.</p>,
+    blog: <PostList onNavigate={onNavigate} />,
+    guestbook: <Guestbook embedded />,
+    contact: <SocialLinks />,
+    credits: <Credits />,
+  };
+
+  return (
+    <section id="home" className="home-page">
+      <HomeHero views={views} active={active} entered={entered} onEnter={() => setEntered(true)} />
+      <div className="home-panels">
+        {sections.map(({ id, label }) => (
+          <section
+            key={id}
+            id={`${id}-panel`}
+            className="home-panel"
+            inert={active !== id}
+            aria-labelledby={`${id}-title`}
+            data-lenis-prevent=""
+          >
+            <header className="panel-heading">
+              <div>
+                <p>
+                  <img src="/favicon.svg" width="14" height="16" alt="" />
+                  catur setyo ragil
+                </p>
+                <h2 id={`${id}-title`}>{label}</h2>
+              </div>
+              <a ref={active === id ? closeLink : null} href="#home" aria-label={`Close ${label}`}>
+                <X aria-hidden="true" size={21} />
+              </a>
+            </header>
+            <div className="panel-body">{content[id]}</div>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
 }

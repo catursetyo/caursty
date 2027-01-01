@@ -2,23 +2,25 @@
 
 ## Current Application
 
-The reviewed `v2-redesign` snapshot is a Vite + React single-page application.
+The current application is a Vite + React single-page application.
 
 Important files:
 
 - `src/App.jsx`: manual route shell and loading state.
-- `src/pages/Home.jsx`: homepage composition.
-- `src/pages/Projects.jsx`: project index.
+- `src/pages/Home.jsx`: homepage composition, opening screen and hash-driven section panels.
+- `src/data/sections.js`: shared menu order.
+- `src/lib/landingMotion.js`: damped mouse response.
+- `src/pages/Projects.jsx`: temporary project archive notice.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: blog detail scaffold.
 - `src/pages/Guestbook.jsx`: embedded Supabase guestbook with a development-only local fallback.
 - `src/pages/NotFound.jsx`: catch-all missing-route page.
 - `src/pages/OwnerLogin.jsx`: private magic-link owner access.
 - `src/pages/Resume.jsx`: resume redirect scaffold.
-- `src/components/layout/Navbar.jsx`: fixed glass navigation.
+- `src/components/layout/Navbar.jsx`: fixed section navigation.
 - `src/components/layout/SmoothScroller.jsx`: Lenis integration.
 - `src/components/ui/DataOverlay.jsx`: location and time metadata.
-- `src/data/*.js`: local project, post, and social data.
+- `src/data/*.js`: local post, and social data.
 - `src/lib/guestbook.js`: guestbook transformations and local preview helpers.
 - `src/lib/guestbookApi.js`: Supabase Auth and RPC boundary.
 - `src/lib/supabase.js`: public Supabase client configuration.
@@ -32,8 +34,6 @@ Important files:
 - Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until public Supabase configuration is supplied.
 - Blog data is empty.
 - Resume URL is environment-driven but unconfigured.
-- Counter provider contract is incomplete.
-- Hero uses `public/background/hero.webm` with `public/background/hero.mp4` fallback and `public/background/hero-poster.webp` as its still fallback.
 
 These are prototypes, not final architecture.
 
@@ -44,7 +44,7 @@ These are prototypes, not final architecture.
 - React Router.
 - Shared layout containing navigation and global background.
 - Route-aware scroll handling.
-- No blocking loader; any future intro must be optional and session-scoped.
+- Home returns to the opening screen on refresh. Direct section links bypass it.
 - Global not-found route.
 - Error-safe external integrations.
 
@@ -52,8 +52,8 @@ These are prototypes, not final architecture.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Hero, about/socials, repository-format project grid, optional guestbook, footer. |
-| `/projects` | All selected projects. |
+| `/` | Single-screen menu with eight hash panels. |
+| `/projects` | Project archive, currently a temporary GitHub link. |
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |
 | `/blog/:slug` | Article detail. |
@@ -144,7 +144,7 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 
 - Resume: static public file or explicit public URL.
 - Guestbook: Supabase Auth plus PostgreSQL RPC functions; table access is not exposed to the browser.
-- Counter: same API or replaceable public counting service.
+- Counter: Abacus through the provider-neutral [visit counter helper](../features/view_counter.md).
 - No secret-backed API is called directly from the browser.
 
 ## Degradation Rules

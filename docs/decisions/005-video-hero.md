@@ -1,6 +1,6 @@
 # ADR 005 — Use Optimized Video Sources for the Hero
 
-Status: Accepted
+Status: Superseded by [ADR 007](007-static-landing.md)
 
 ## Context
 

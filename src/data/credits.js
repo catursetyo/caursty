@@ -1,0 +1,21 @@
+export const credits = [
+  {
+    title: 'type & icons',
+    links: [
+      ['Positions', 'Wordmark by arixbored', 'https://www.dafont.com/positions.font'],
+      ['Fontsource', 'Poppins and other interface fonts', 'https://fontsource.org/fonts/poppins'],
+      ['Lucide', 'Interface icons', 'https://lucide.dev/'],
+    ],
+  },
+  {
+    title: 'tools & services',
+    links: [
+      ['Abacus', 'Visit counter', 'https://v2.jasoncameron.dev/abacus/'],
+      ['Supabase', 'Guestbook storage and sign-in', 'https://supabase.com/'],
+      ['React', 'Interface components', 'https://react.dev/'],
+      ['Vite', 'Development server and builds', 'https://vite.dev/'],
+      ['Tailwind CSS', 'Utility styles', 'https://tailwindcss.com/'],
+      ['Lenis', 'Smooth scrolling', 'https://lenis.darkroom.engineering/'],
+    ],
+  },
+];

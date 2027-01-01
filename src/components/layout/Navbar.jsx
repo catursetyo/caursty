@@ -1,28 +1,11 @@
-import { useEffect, useState } from 'react';
 import { Home } from 'lucide-react';
-
-const navLinks = [
-  { name: 'projects', path: '/projects' },
-  { name: 'blog', path: '/blog' },
-  { name: 'resume', path: '/resume' },
-];
+import { sections } from '../../data/sections';
 
 export default function Navbar({ activePath, onNavigate }) {
-  const [scrolled, setScrolled] = useState(() => window.scrollY > window.innerHeight * 0.72);
-
-  useEffect(() => {
-    if (activePath !== '/') return undefined;
-
-    const update = () => setScrolled(window.scrollY > window.innerHeight * 0.72);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, [activePath]);
-
-  const visible = activePath !== '/' || scrolled;
+  if (activePath === '/') return null;
 
   return (
-    <nav className={`site-nav ${visible ? 'site-nav--visible' : ''}`} aria-label="Primary navigation">
+    <nav className="site-nav" aria-label="Primary navigation">
       <a
         href="/"
         aria-label="Home"
@@ -33,14 +16,13 @@ export default function Navbar({ activePath, onNavigate }) {
       </a>
 
       <div className="site-nav-links">
-        {navLinks.map((link) => (
+        {sections.map(({ id, label }) => (
           <a
-            key={link.path}
-            href={link.path}
-            onClick={(event) => handleNav(event, link.path, onNavigate)}
-            className={`site-nav-link soft-link ${activePath.startsWith(link.path) ? 'active' : ''}`}
+            key={id}
+            href={`/#${id}`}
+            className={`site-nav-link soft-link ${activePath.startsWith(`/${id}`) ? 'active' : ''}`}
           >
-            {link.name}
+            {label}
           </a>
         ))}
       </div>

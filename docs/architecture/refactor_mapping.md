@@ -14,17 +14,20 @@ This is the canonical refactor map.
 | `src/components/layout/SmoothScroller.jsx` | Lenis lifecycle | Use supported options, reduced-motion opt-out, and safe cleanup. |
 | `src/components/ui/Preloader.jsx` | Removed loading overlay | Deleted; add a new intro only when it has measured user value. |
 | `src/components/ui/DataOverlay.jsx` | Ambient location/time metadata | Fix timezone and update once per minute. |
-| `src/pages/Home.jsx` | Homepage composition | Split only when sections become hard to maintain. |
-| `src/pages/Projects.jsx` | Project index | Keep; link each project to a case study. |
+| `src/pages/Home.jsx` | Homepage composition | Keep panels mounted and reveal only the selected section. |
+| `src/data/sections.js` | Menu labels and IDs | Share order across Home and Navbar. |
+| `src/lib/landingMotion.js` | Mouse motion | Bind only on the opening screen and menu. |
+| `src/components/ui/Wordmark.jsx` | Inline wordmark | Moved from `public/caursty.svg` so the document controls reduced motion. |
+| `src/pages/Projects.jsx` | Project placeholder | Shared by the index and Home. |
 | `src/pages/ProjectDetail.jsx` | Project case study | Add. |
-| `src/pages/Blog.jsx` | Blog index | Add intentional empty state or hide navigation until content exists. |
+| `src/pages/Blog.jsx` | Blog index | Share the published list and empty state with Home. |
 | `src/pages/BlogPost.jsx` | Blog detail | Use route params and not-found behavior. |
 | `src/pages/Guestbook.jsx` | Embedded guestbook | Supabase-backed in production, with a Vite-development-only local fallback. |
 | `src/pages/OwnerLogin.jsx` | Private owner access | Keep unlisted; authenticate by magic link and expose controls inline in Guestbook. |
 | `src/pages/Resume.jsx` | Resume route | Use public PDF or visitor-facing fallback. |
 | `src/pages/NotFound.jsx` | Application 404 | Keep as the manual-router catch-all, then move it into React Router. |
 | `src/pages/About.jsx` | Legacy brutalist page | Deleted after confirming no imports or links remained. |
-| `src/data/projects.js` | Project source data | Expand to case-study fields and add slugs. |
+| `src/data/projects.js` | Former project data | Removed with the project screenshots. Restore only when real work is ready to publish. |
 | `src/data/posts.js` | Blog source data | Add real published content; the empty route is currently visible by explicit user choice. |
 | `src/data/socials.js` | Contact source data | Keep. |
 | `src/lib/guestbook.js` | Guestbook transformations | Keep pure row nesting and local preview helpers here. |
