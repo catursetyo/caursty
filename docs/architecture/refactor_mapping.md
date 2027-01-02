@@ -35,7 +35,7 @@ This is the canonical refactor map.
 | `src/lib/guestbookApi.js` | Guestbook API boundary | Supabase Auth and RPC calls through lazy `getSupabase()`. |
 | `src/lib/supabase.js` | Supabase client loader | Lazy-imports `@supabase/supabase-js` only when configured and needed. |
 | `src/lib/viewCounter.js` | Counter adapter | Provider-neutral Abacus helper with `parseViewCount` preserving valid zero values. |
-| `index.html` | Document metadata | Absolute `og:image`, `og:url`, canonical URL, Twitter card, and favicon. |
+| `index.html` | Document metadata | Absolute `og:image`, Twitter card and favicon. Vite generates initial route tags and AppShell updates them on navigation. |
 | `.github/workflows/ci.yml` | Continuous integration | Runs `bun install --frozen-lockfile`, `bun test`, `bun run lint`, and `bun run build`. |
 | `public/staticwebapp.config.json` | Former deployment fallback | Deleted after migration to Cloudflare Pages built-in SPA fallback. |
 | `README.md` | Repository documentation | Vite template replaced with project setup and Cloudflare build details. |

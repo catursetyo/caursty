@@ -46,7 +46,7 @@ This file describes what exists now. It is not a wish list.
 - Ambient time uses the `Asia/Jakarta` timezone, renders only on internal routes, and updates once per minute.
 - Abacus counts the first Home load per document on the configured production hostnames. Local and preview builds read the same count without incrementing it. Zero is preserved.
 - Unit tests (`bun test`) cover paper wall physics, hero simulation edge cases, routing/draft filtering, guestbook helpers/storage parsing, and view counter parsing. GitHub Actions CI (`.github/workflows/ci.yml`) runs tests, lint, and build on pushes and pull requests.
-- Basic title, description, theme color, canonical URL, Twitter card, and absolute Open Graph metadata are configured.
+- Vite emits HTML with canonical and Open Graph URLs for each public route. React updates them on navigation and marks missing pages and owner login noindex.
 - The browser title is `caursty`.
 - Unknown application paths render a dedicated NotFound page via React Router, and Cloudflare Pages provides the production SPA fallback.
 - Cloudflare Pages builds `main`, publishes `dist/`, and serves `caursty.space` and `www.caursty.space` with SSL.

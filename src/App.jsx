@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { lazyWithFallback } from './lib/lazyWithFallback';
+import { canonicalUrl } from './lib/publicRoutes';
 import SmoothScroller from './components/layout/SmoothScroller';
 import DataOverlay from './components/ui/DataOverlay';
 import Blog from './pages/Blog';
@@ -26,10 +27,17 @@ const OwnerLogin = lazyWithFallback(() => import('./pages/OwnerLogin'), () => (
 
 export function AppShell() {
   const { pathname } = useLocation();
+  const canonical = canonicalUrl(pathname);
   const isHome = pathname === '/';
 
   return (
     <>
+      {canonical ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:url" content={canonical} />
+        </>
+      ) : <meta name="robots" content="noindex" />}
       <SmoothScroller />
       {!isHome && (
         <Suspense fallback={null}>

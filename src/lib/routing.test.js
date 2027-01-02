@@ -82,3 +82,17 @@ test('failed lazy imports preserve the surrounding page', async () => {
   const stream = await renderToReadableStream(createElement('main', null, 'Home ', createElement(Panel)));
   expect(await new Response(stream).text()).toContain('<main>Home <p>unavailable</p></main>');
 });
+
+test('public routes have normalized canonical URLs and private or missing pages stay unindexed', () => {
+  for (const path of ['/', '/BLOG/', '/projects', '/contact']) {
+    const url = 'https://caursty.space' + (path.toLowerCase().replace(/\/$/, '') || '/');
+    const html = renderRoute(path);
+    expect(html).toContain(`rel="canonical" href="${url}"`);
+    expect(html).toContain(`property="og:url" content="${url}"`);
+  }
+  for (const path of ['/owner/login', '/blog/draft', '/projects/missing', '/unknown']) {
+    const html = renderRoute(path);
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).toContain('name="robots" content="noindex"');
+  }
+});

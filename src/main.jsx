@@ -21,6 +21,9 @@ if (
   window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
 }
 
+// React takes over the build-time preview tags on client navigation.
+document.querySelectorAll('head [data-static-route]').forEach((tag) => tag.remove())
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
