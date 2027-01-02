@@ -27,4 +27,4 @@ bun run lint
 bun run build
 ```
 
-Cloudflare Pages currently uses `npm run build`; configure its build command to `bun run build` and publishes `dist/`.
+Cloudflare Pages runs `bun install --frozen-lockfile && bun run build` and publishes `dist/`. Production sets `SKIP_DEPENDENCY_INSTALL=1` so Bun handles installation.
