@@ -12,7 +12,7 @@ Use this baseline positioning:
 
 > IT student · backend developer · AI engineer
 
-Keep this positioning grounded in real coursework, backend systems, and applied AI work; avoid adding extra senior titles or unrelated claims (such as “data scientist” or “architect”) that the project evidence and resume do not support.
+Keep this positioning grounded in real coursework, backend systems, and applied AI work; avoid adding extra senior titles or unrelated claims (such as “data scientist” or “architect”) that the project evidence does not support.
 
 ## Audience
 
@@ -37,7 +37,6 @@ Secondary:
 - Supporting project list.
 - Dedicated project index.
 - Project detail/case-study route.
-- Public resume route.
 - Real not-found page.
 - Responsive mobile experience.
 - Metadata and social preview.
@@ -118,7 +117,7 @@ V1 is shipped when:
 
 - Core routes load directly and through client navigation.
 - One project has a complete case study.
-- Resume and contact methods work.
+- Contact methods work.
 - Mobile layout works at 360px width.
 - Keyboard focus is visible.
 - Reduced-motion users can navigate without smooth-scroll or transform-heavy effects.

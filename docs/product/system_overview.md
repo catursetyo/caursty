@@ -17,7 +17,6 @@ Important files:
 - `src/pages/Guestbook.jsx`: lazy-loaded embedded Supabase guestbook with inline like verification and a validated development-only local fallback.
 - `src/pages/NotFound.jsx`: catch-all missing-route page.
 - `src/pages/OwnerLogin.jsx`: lazy-loaded private magic-link owner access.
-- `src/pages/Resume.jsx`: resume redirect with visible fallback link or visitor-facing update notice.
 - `src/components/layout/Navbar.jsx`: lazy-loaded internal-route fixed navigation importing Barlow Condensed.
 - `src/components/layout/SmoothScroller.jsx`: internal-route Lenis integration (`autoRaf: true`) and route/hash scroll coordinator.
 - `src/components/ui/DataOverlay.jsx`: internal-route location and time metadata.
@@ -34,7 +33,6 @@ Important files:
 - Projects data (`src/data/projects.js`) is empty until real case-study material is ready.
 - Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until public Supabase configuration is supplied.
 - Blog data (`src/data/posts.js`) is empty.
-- Resume URL is environment-driven but unconfigured.
 
 These are prototypes, not final architecture.
 
@@ -58,7 +56,6 @@ These are prototypes, not final architecture.
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |
 | `/blog/:slug` | Article detail. |
-| `/resume` | Redirect to or render the public resume. |
 | `/contact` | Optional dedicated contact view. |
 | `/owner/login` | Unlisted magic-link access for guestbook ownership controls. |
 | `*` | Not-found page. |
@@ -143,7 +140,6 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 
 ## External Boundaries
 
-- Resume: static public file or explicit public URL.
 - Guestbook: Supabase Auth plus PostgreSQL RPC functions; table access is not exposed to the browser.
 - Counter: Abacus through the provider-neutral [visit counter helper](../features/view_counter.md).
 - No secret-backed API is called directly from the browser.
@@ -153,7 +149,6 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 - Counter failure hides the count or shows a neutral placeholder.
 - Guestbook failure leaves the rest of Home usable.
 - Missing Blog content does not produce an empty broken grid.
-- Missing Resume configuration shows visitor-facing fallback copy.
 - Motion failure never hides content.
 
 ## Deployment Assumptions
@@ -165,6 +160,6 @@ The application is a static Vite build. Hosting must:
 - redirect unknown application paths to `index.html`,
 - cache hashed assets,
 - avoid caching `index.html` permanently,
-- preserve public resume and social-preview assets.
+- preserve social-preview assets.
 
 Cloudflare Pages runs `bun install --frozen-lockfile && bun run build`, publishes `dist/`, and provides its built-in SPA fallback when no top-level `404.html` exists. Production sets `SKIP_DEPENDENCY_INSTALL=1`.

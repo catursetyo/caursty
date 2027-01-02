@@ -163,22 +163,16 @@ Return clear HTTP status codes and safe messages. Do not expose internal databas
 
 ## Environment Variables
 
-Frontend:
+The frontend reads these public settings from Vite. See [guestbook setup](../features/guestbook.md) for Supabase and Turnstile configuration.
 
 ```text
-VITE_API_BASE_URL=
-VITE_RESUME_URL=
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+VITE_TURNSTILE_SITE_KEY=
+VITE_ABACUS_URL=
 ```
 
-Backend:
-
-```text
-DATABASE_URL=
-VISITOR_HASH_SECRET=
-ALLOWED_ORIGIN=
-```
-
-Provider-specific variables belong only in backend/serverless configuration.
+The Abacus override is optional. The REST endpoints above are illustrative. The frontend uses Supabase RPC and does not require a custom API server.
 
 ## Failure Behavior
 

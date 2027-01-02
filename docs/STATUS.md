@@ -15,7 +15,7 @@ This file describes what exists now. It is not a wish list.
 - Vite + React + React Router (`react-router-dom`) application with declarative routes, trailing-slash support, nested active states, and native link/modifier-click semantics.
 - Tailwind CSS, Lenis (lazy on internal routes), Lucide React, and local `@fontsource` fonts remain installed. Unused `framer-motion` has been removed.
 - Project, blog, section, credit, and social content live in `src/data/` modules. `/projects/:slug` and `src/pages/ProjectDetail.jsx` are wired; unpublished blog and project drafts are filtered out on direct slug access.
-- The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact, Credits. Resume remains available at `/resume` with a visible fallback link when configured.
+- The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact, Credits.
 - Menu panels crossfade in place and only the current panel accepts input. Closing restores focus to the selected link. The guestbook lazily mounts on first visit and stays mounted to preserve drafts when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.
 - Reloading Home clears the section hash before router initialization and returns to Click to Continue. Direct section links and internal navigation to `/#<section>` open their panels without full page reloads. Each of the seven letters lifts and turns pale blue on hover.
@@ -49,13 +49,11 @@ This file describes what exists now. It is not a wish list.
 - The browser title is `caursty`.
 - Unknown application paths render a dedicated NotFound page via React Router, and Cloudflare Pages provides the production SPA fallback.
 - Cloudflare Pages builds `main`, publishes `dist/`, and serves `caursty.space` and `www.caursty.space` with SSL.
-- The resume fallback is visitor-facing rather than developer-facing.
 - `PRODUCT.md` captures the brand register and strategic constraints.
 
 ## In Progress
 
 - Real project case-study content (`src/data/projects.js` and screenshots).
-- Final resume PDF or public URL.
 - Applying the latest public-read migration and configuring Supabase Turnstile plus the Cloudflare crawler rule in production.
 - Social-preview artwork.
 
@@ -65,7 +63,6 @@ This file describes what exists now. It is not a wish list.
 
 - Projects are intentionally unpublished until new material is ready (`src/data/projects.js` is empty).
 - Blog data (`src/data/posts.js`) and Achievements remain empty pending real entries; Blog routes are intentionally promoted without filler content.
-- The real resume file or `VITE_RESUME_URL` is not configured.
 
 ### Guestbook
 
@@ -76,16 +73,14 @@ This file describes what exists now. It is not a wish list.
 ## Next Work
 
 1. Add real project case studies and screenshots to `src/data/projects.js`.
-2. Add the final public resume file or configure `VITE_RESUME_URL`.
-3. Verify direct route loads on the Cloudflare Pages deployment.
-4. Add dedicated social-preview artwork.
-5. Apply the guestbook migration and configure Supabase Auth, redirect URLs, and production CAPTCHA.
-6. Run final accessibility, performance, and cross-browser audits.
+2. Verify direct route loads on the Cloudflare Pages deployment.
+3. Add dedicated social-preview artwork.
+4. Apply the guestbook migration and configure Supabase Auth, redirect URLs, and production CAPTCHA.
+5. Run final accessibility, performance, and cross-browser audits.
 
 ## Blocked Decisions
 
 - Supabase project URL and publishable key for each deployment environment.
-- Final CV file name and public path.
 
 ## Update Rule
 

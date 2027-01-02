@@ -11,7 +11,7 @@ Reference sites may guide mood and pacing. They must not supply copied identity,
 Use:
 
 - `caursty` as the primary handle and wordmark.
-- `Catur Setyo Ragil` in metadata, resume, SEO, and formal introductions.
+- `Catur Setyo Ragil` in metadata, SEO, and formal introductions.
 - `Catur` or `caur` in conversational copy.
 
 Recommended hero line:

@@ -26,7 +26,6 @@ This is the canonical refactor map.
 | `src/pages/BlogPost.jsx` | Blog detail | Uses `useParams`, filters `published`, and renders missing-post fallback. |
 | `src/pages/Guestbook.jsx` | Embedded guestbook | Lazily loaded Supabase-backed guestbook with inline like Turnstile verification, per-entry reply drafts, captcha resets on failure, and validated dev localStorage fallback. |
 | `src/pages/OwnerLogin.jsx` | Private owner access | Lazily loaded unlisted route; authenticates by magic link and exposes controls inline in Guestbook. |
-| `src/pages/Resume.jsx` | Resume route | Redirects with a visible fallback link when `VITE_RESUME_URL` is configured, or shows visitor-facing contact fallback. |
 | `src/pages/NotFound.jsx` | Application 404 | Catch-all route (`*`) in React Router using `<Link to="/">`. |
 | `src/pages/About.jsx` | Legacy brutalist page | Deleted after confirming no imports or links remained. |
 | `src/data/projects.js` | Project source data | Empty array scaffold with `getPublishedProjects` and `findPublishedProject` ready for real projects. |
@@ -54,7 +53,6 @@ src/lib/guestbookApi.js
 src/lib/supabase.js
 supabase/migrations/202607120001_guestbook.sql
 public/og-image.jpg
-public/catur-setyo-ragil-cv.pdf
 ```
 
 Names of public assets may change, but documentation and links must stay consistent.
@@ -73,7 +71,7 @@ Names of public assets may change, but documentation and links must stay consist
 3. Add ScrollManager and correct Lenis integration.
 4. Fix metadata and deployment fallback.
 5. Add project slug/detail support.
-6. Fix Blog and Resume public behavior.
+6. Fix Blog public behavior.
 7. Replace guestbook prototype after backend choice.
 8. Remove verified legacy files and dependencies.
 9. Update status and documentation.

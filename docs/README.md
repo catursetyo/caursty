@@ -28,7 +28,6 @@ Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 | Features | [`features/homepage.md`](features/homepage.md) | Opening screen, single-viewport menu, panels, and Three.js hero behavior. |
 | Features | [`features/blog.md`](features/blog.md) | Blog content and route behavior. |
 | Features | [`features/guestbook.md`](features/guestbook.md) | Guestbook behavior, validation, persistence, owner controls, and UI. |
-| Features | [`features/resume.md`](features/resume.md) | Resume route and fallback behavior. |
 | Features | [`features/view_counter.md`](features/view_counter.md) | Provider-neutral counter contract and graceful failure. |
 | Implementation | [`implementation/roadmap.md`](implementation/roadmap.md) | Ordered phases and phase acceptance criteria. |
 | Quality | [`quality/code_quality.md`](quality/code_quality.md) | Code, accessibility, performance, security, and verification requirements. |

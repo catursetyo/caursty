@@ -100,7 +100,7 @@ Work in this order unless the user explicitly changes it:
 2. Routing, metadata, SPA fallback, and navigation correctness.
 3. Original hero asset and responsive visual shell.
 4. Featured project and project case studies.
-5. Resume and contact readiness.
+5. Contact readiness.
 6. Blog content or a deliberate hidden/empty state.
 7. Guestbook persistence.
 8. View counter.
@@ -192,7 +192,6 @@ Target routes:
 | `/projects/:slug` | Project case study. |
 | `/blog` | Blog index or honest empty state. |
 | `/blog/:slug` | Blog article. |
-| `/resume` | Resume redirect or public fallback. |
 | `/contact` | Optional contact route if the homepage panel is insufficient. |
 | `/owner/login` | Unlisted magic-link login for guestbook owner controls. |
 | `*` | Not-found page. |
@@ -239,12 +238,6 @@ Do not use generic marketing copy when concrete details are available.
 - Hide the route from primary navigation when it has no useful content, or render a deliberate empty state.
 - Do not generate filler articles.
 - Prefer case studies, technical notes, or competition write-ups based on real work.
-
-### Resume
-
-- Prefer a versioned PDF in `public/`.
-- The route must not expose developer instructions to visitors.
-- A missing resume must show a public-facing fallback and contact option.
 
 ## 9. Accessibility and Motion Rules
 

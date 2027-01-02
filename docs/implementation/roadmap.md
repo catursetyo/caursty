@@ -80,19 +80,16 @@ Acceptance:
 - All links are verified.
 - Team/personal contribution is explicit.
 
-## Phase 4 — Resume, Contact, and Blog
+## Phase 4 — Contact and Blog
 
 Tasks:
 
-- Add the real CV file or URL.
-- Replace developer-facing resume fallback.
 - Verify contact links.
 - Publish one useful article; Blog remains visible and empty until then by explicit user choice.
 - Add intentional Blog empty state.
 
 Acceptance:
 
-- Resume works on direct load.
 - Contact method works.
 - Blog is not an unexplained empty grid.
 - Unknown post slug is handled.

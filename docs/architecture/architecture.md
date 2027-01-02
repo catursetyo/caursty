@@ -46,7 +46,6 @@ src/
     ProjectDetail.jsx
     Blog.jsx
     BlogPost.jsx
-    Resume.jsx
     Contact.jsx
     NotFound.jsx
     OwnerLogin.jsx
@@ -68,7 +67,6 @@ Example target:
     <Route path="/projects/:slug" element={<ProjectDetail />} />
     <Route path="/blog" element={<Blog />} />
     <Route path="/blog/:slug" element={<BlogPost />} />
-    <Route path="/resume" element={<Resume />} />
     <Route path="/contact" element={<Contact />} />
     <Route path="*" element={<NotFound />} />
   </Route>
@@ -171,7 +169,6 @@ Frontend environment variables may contain public endpoints, not secrets.
 - Counter error: hide or neutral placeholder.
 - Guestbook read error: explanatory unavailable state.
 - Guestbook write error: keep user input and show retry.
-- Resume missing: visitor-facing fallback.
 
 ## Preloader
 

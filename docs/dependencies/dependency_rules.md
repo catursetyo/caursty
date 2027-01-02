@@ -54,7 +54,7 @@ Allowed:
 
 - Database/API provider for guestbook.
 - Optional counting service.
-- Static hosting for CV and social preview.
+- Static hosting for social preview.
 - Deployment platform functions.
 
 Rules:

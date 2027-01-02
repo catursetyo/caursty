@@ -96,7 +96,6 @@ Check relevant routes at minimum:
  /blog
  /blog/<valid-slug> when content exists
  /blog/<invalid-slug>
- /resume
  /unknown-route
 ```
 

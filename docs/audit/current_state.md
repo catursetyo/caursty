@@ -20,7 +20,6 @@ Reviewed date: 2027-01-02
 - Single-viewport interactive Home with opening screen, Three.js paper wall hero (`public/background/fourth-wall.webp` fallback), and eight hash-driven panels (`about`, `projects`, `experience`, `achievements`, `blog`, `guestbook`, `contact`, `credits`).
 - Projects index (`/projects`) and case-study route (`/projects/:slug`) backed by `src/data/projects.js`, currently rendering an honest GitHub placeholder until real entries are published.
 - Blog index (`/blog`) and article route (`/blog/:slug`) backed by `src/data/posts.js`, filtering out unpublished drafts; intentionally visible while empty.
-- Resume route (`/resume`) with automatic redirect + visible fallback link when `VITE_RESUME_URL` is set, and visitor-facing fallback copy otherwise.
 - Contact/social data (`src/data/socials.js`) and `/contact` route.
 - Lazy-loaded Supabase-backed guestbook with inline Turnstile verification for likes, isolated per-entry owner reply drafts, captcha resets on failure, and a validated development-only localStorage fallback.
 - Unlisted `/owner/login` magic-link route.
@@ -43,7 +42,6 @@ Reviewed date: 2027-01-02
 
 - Real project entries (`src/data/projects.js`), screenshots, and case-study copy are still pending owner material.
 - Blog (`src/data/posts.js`) and Achievements remain empty pending real verified entries.
-- Final public CV PDF or `VITE_RESUME_URL` is not yet configured.
 - Production Supabase migrations, Turnstile keys, and Cloudflare crawler rule still require remote activation and verification.
 
 ### Design & Verification
@@ -63,7 +61,6 @@ Reviewed date: 2027-01-02
 ## Change Next
 
 - Publish real project case studies in `src/data/projects.js` with verified screenshots and links.
-- Configure the final public resume file or `VITE_RESUME_URL`.
 - Add dedicated social-preview artwork.
 - Activate and verify Supabase guestbook migrations, Turnstile keys, and Cloudflare WAF rule in production.
 - Publish the first real blog note or technical write-up when ready.

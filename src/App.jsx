@@ -9,7 +9,6 @@ import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import ProjectDetail from './pages/ProjectDetail';
 import Projects from './pages/Projects';
-import Resume from './pages/Resume';
 
 const Navbar = lazy(() => import('./components/layout/Navbar'));
 const OwnerLogin = lazy(() => import('./pages/OwnerLogin'));
@@ -36,7 +35,6 @@ export function AppShell() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/resume" element={<Resume />} />
           <Route
             path="/owner/login"
             element={
