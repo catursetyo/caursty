@@ -11,6 +11,7 @@ import {
   toggleRemoteLike,
 } from '../lib/guestbookApi';
 import { addMessage, parseStoredMessages, runRemoteAction, toggleLike } from '../lib/guestbook';
+import { isTurnstileConfigured } from '../lib/supabase';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 const STORAGE_KEY = 'caur_guestbook';
@@ -36,12 +37,20 @@ export default function Guestbook({ embedded = false }) {
   const [loading, setLoading] = useState(remote);
   const [unavailable, setUnavailable] = useState(!remote && !localPreview);
   const [busyId, setBusyId] = useState('');
+  const [accessFailed, setAccessFailed] = useState(false);
+  const readOnly = remote && (accessFailed || (!hasSession && !isTurnstileConfigured));
 
-  useEffect(() => {
-    if (!localPreview) return;
-    // ponytail: local demo fallback until Supabase credentials are configured.
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-  }, [localPreview, messages]);
+  function savePreview(next) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setStatus('Browser storage unavailable. Changes could not be saved.');
+      return false;
+    }
+    setMessages(next);
+    setStatus('Saved in this browser only.');
+    return true;
+  }
 
   useEffect(() => {
     if (nearby) return undefined;
@@ -57,6 +66,7 @@ export default function Guestbook({ embedded = false }) {
 
   function applyRemoteState(result) {
     setMessages(result.messages);
+    setAccessFailed(result.accessFailed);
     setIsOwner(result.isOwner);
     setHasSession(result.hasSession);
     setUnavailable(false);
@@ -104,10 +114,9 @@ export default function Guestbook({ embedded = false }) {
     }
 
     if (!remote) {
-      setMessages((items) => addMessage(items, { name: trimmedName, message: trimmedMessage }));
+      if (!savePreview(addMessage(messages, { name: trimmedName, message: trimmedMessage }))) return;
       setForm({ name: '', message: '' });
       setComposerOpen(false);
-      setStatus('Message saved in this browser.');
       return;
     }
 
@@ -166,7 +175,7 @@ export default function Guestbook({ embedded = false }) {
   async function handleLike(entryId) {
     if (busyRef.current) return;
     if (!remote) {
-      setMessages((items) => toggleLike(items, entryId));
+      savePreview(toggleLike(messages, entryId));
       return;
     }
 
@@ -265,6 +274,8 @@ export default function Guestbook({ embedded = false }) {
         </div>
       )}
 
+      {localPreview && <p className="guestbook-state">Local preview · only visible in this browser.</p>}
+      {!loading && !unavailable && readOnly && <p className="guestbook-state">Read only. Posting and likes are temporarily unavailable.</p>}
       {loading && <p className="guestbook-state">Loading guestbook...</p>}
       {unavailable && <p className="guestbook-state">Guestbook is temporarily unavailable.</p>}
 
@@ -274,7 +285,7 @@ export default function Guestbook({ embedded = false }) {
             <article key={message.id} className="guestbook-entry">
               <MessageHeader
                 item={message}
-                onLike={() => handleLike(message.id)}
+                onLike={readOnly ? undefined : () => handleLike(message.id)}
                 disabled={Boolean(busyId)}
               />
               <p className="guestbook-message">{message.message}</p>
@@ -296,7 +307,7 @@ export default function Guestbook({ embedded = false }) {
                     <div key={item.id}>
                       <MessageHeader
                         item={item}
-                        onLike={() => handleLike(item.id)}
+                        onLike={readOnly ? undefined : () => handleLike(item.id)}
                         disabled={Boolean(busyId)}
                       />
                       <p className="guestbook-message">{item.message}</p>
@@ -350,7 +361,7 @@ export default function Guestbook({ embedded = false }) {
         </div>
       )}
 
-      {!unavailable && (
+      {!loading && !unavailable && !readOnly && (
         <>
           <button
             className="command-button guestbook-composer-toggle"

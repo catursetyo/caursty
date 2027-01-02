@@ -19,6 +19,8 @@ A public guestbook is production-ready only when it has:
 
 Supabase is the selected production provider. `localStorage` exists only in Vite development mode; production shows an unavailable state when Supabase is not configured.
 
+Leave the example values blank for a local preview. Older example placeholders are ignored. Preview writes happen only on submit or like. Blocked or full storage leaves unsaved text in the form. Missing Turnstile configuration leaves public reads available and hides actions that require verification.
+
 Public message reads use the `anon` role through `get_guestbook_entries()` and do not create an Auth user. That function returns approved rows only when no user session exists; all write and owner functions remain restricted to `authenticated`. Owner verification failure degrades the page to read-only rather than hiding successfully loaded messages.
 
 The embedded guestbook loads only when it approaches the viewport. Anonymous Auth users are created only after a visitor submits a write with a valid Turnstile token. Existing sessions do not need another token for later writes. Anonymous sessions skip the unnecessary owner RPC.

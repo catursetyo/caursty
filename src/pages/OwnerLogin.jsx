@@ -8,6 +8,7 @@ import {
   requestOwnerMagicLink,
   signOutOwner,
 } from '../lib/guestbookApi';
+import { isTurnstileConfigured } from '../lib/supabase';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 export default function OwnerLogin() {
@@ -105,7 +106,11 @@ export default function OwnerLogin() {
         </div>
       )}
 
-      {!loading && isSupabaseConfigured && !access.isOwner && (
+      {!loading && isSupabaseConfigured && !access.isOwner && !isTurnstileConfigured && (
+        <p className="muted">Owner sign-in is temporarily unavailable.</p>
+      )}
+
+      {!loading && isSupabaseConfigured && !access.isOwner && isTurnstileConfigured && (
         <form className="owner-login-form" onSubmit={handleLogin}>
           {access.session && <p className="muted">This session does not have owner access.</p>}
           <label className="field">

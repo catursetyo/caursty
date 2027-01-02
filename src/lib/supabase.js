@@ -1,7 +1,11 @@
-const url = import.meta.env.VITE_SUPABASE_URL;
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+function configured(value, placeholder) {
+  return value?.trim() === placeholder ? '' : value?.trim() || '';
+}
 
-export const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
+const url = configured(import.meta.env.VITE_SUPABASE_URL, 'https://your-project.supabase.co');
+const publishableKey = configured(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, 'your-publishable-key');
+
+export const turnstileSiteKey = configured(import.meta.env.VITE_TURNSTILE_SITE_KEY, 'your-public-turnstile-site-key');
 export const isSupabaseConfigured = Boolean(url && publishableKey);
 export const isTurnstileConfigured = Boolean(turnstileSiteKey);
 

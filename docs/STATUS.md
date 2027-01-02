@@ -34,7 +34,7 @@ This file describes what exists now. It is not a wish list.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.
 - Supabase SDK (`@supabase/supabase-js`) is lazy-loaded through `src/lib/supabase.js` only when configured and accessed.
-- Guestbook Turnstile tokens reset after every remote attempt (success or failure), owner reply drafts are isolated per message, likes without a session show inline Turnstile verification and auto-submit on completion, and dev `localStorage` reads validate array/entry shape safely.
+- Guestbook Turnstile tokens reset after every remote attempt (success or failure), owner reply drafts are isolated per message, likes without a session show inline Turnstile verification and auto-submit on completion, and local preview handles invalid reads and denied writes. Missing Turnstile for a new visitor or failed access checks keep public messages read-only.
 - Supabase guestbook migrations provide immediately published shared messages, anonymous likes, and one-level owner replies when public Supabase credentials are configured.
 - Owner access uses a lazy-loaded private `/owner/login` magic-link flow. Owner identity, replies, deletion controls, and the `liked by caur` marker are verified by database functions rather than visitor-submitted names.
 - Direct table access is revoked; browser writes use validated RPC functions and anonymous Supabase Auth identities for rate limiting and like deduplication.

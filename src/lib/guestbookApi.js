@@ -9,14 +9,15 @@ export async function fetchGuestbook() {
 
   const [{ data: rows, error }, owner] = await Promise.all([
     supabase.rpc('get_guestbook_entries'),
-    getOwnerAccess().catch(() => ({ isOwner: false, session: null })),
+    getOwnerAccess().catch(() => null),
   ]);
 
   if (error) throw error;
   return {
     messages: nestEntries(rows ?? []),
-    isOwner: owner.isOwner,
-    hasSession: Boolean(owner.session),
+    accessFailed: !owner,
+    isOwner: Boolean(owner?.isOwner),
+    hasSession: Boolean(owner?.session),
   };
 }
 
