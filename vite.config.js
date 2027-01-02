@@ -23,4 +23,13 @@ const routePreviews = {
 
 export default defineConfig({
   plugins: [react(), routePreviews],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith('/three/build/three.core.js')) return 'three-core'
+        },
+      },
+    },
+  },
 })
