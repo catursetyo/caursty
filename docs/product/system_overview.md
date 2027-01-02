@@ -14,7 +14,7 @@ Important files:
 - `src/pages/ProjectDetail.jsx`: `/projects/:slug` case-study route and missing-project fallback.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: `/blog/:slug` published-post route and missing-post fallback.
-- `src/pages/Guestbook.jsx`: lazy-loaded embedded Supabase guestbook with inline like verification and a validated development-only local fallback.
+- `src/pages/Guestbook.jsx`: lazy-loaded embedded Convex guestbook with inline like verification and a validated development-only local fallback.
 - `src/pages/NotFound.jsx`: catch-all missing-route page.
 - `src/pages/OwnerLogin.jsx`: lazy-loaded private magic-link owner access.
 - `src/components/layout/Navbar.jsx`: lazy-loaded internal-route fixed navigation importing Barlow Condensed.
@@ -22,16 +22,16 @@ Important files:
 - `src/components/ui/DataOverlay.jsx`: internal-route location and time metadata.
 - `src/data/*.js`: local project, post, section, credit, and social data.
 - `src/lib/guestbook.js`: guestbook transformations and localStorage validation helpers.
-- `src/lib/guestbookApi.js`: Supabase Auth and RPC boundary.
-- `src/lib/supabase.js`: public Supabase lazy client loader.
-- `supabase/migrations/202607120001_guestbook.sql`: guestbook tables and secured RPC functions.
+- `src/lib/guestbookApi.js`: Convex HTTP and session boundary.
+- `convex/http.js`: HTTP action, Turnstile and Resend email verification.
+- `convex/guestbook.js`: internal access checks, database operations and migration importer.
 - `src/lib/viewCounter.js`: external counter fetch helper.
 - `src/index.css`: tokens, section-scoped typography roles, and shared styles.
 
 ## Current Temporary Implementations
 
 - Projects data (`src/data/projects.js`) is empty until real case-study material is ready.
-- Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until public Supabase configuration is supplied.
+- Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until a Convex HTTP URL is supplied.
 - Blog data (`src/data/posts.js`) is empty.
 
 These are prototypes, not final architecture.
@@ -141,7 +141,7 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 
 ## External Boundaries
 
-- Guestbook: Supabase Auth plus PostgreSQL RPC functions; table access is not exposed to the browser.
+- Guestbook: Convex HTTP action and internal functions. Only public URL and Turnstile site key reach the browser.
 - Counter: Abacus through the provider-neutral [visit counter helper](../features/view_counter.md).
 - No secret-backed API is called directly from the browser.
 

@@ -36,13 +36,12 @@ This file describes what exists now. It is not a wish list.
 - About, social links, and guestbook rows share the compact type hierarchy with WCAG 2.2 AA contrast on guestbook timestamps, labels, headers, and message bodies.
 - Guestbook fields have visible labels, native limits, keyboard focus, and an `aria-live` submission status.
 - The primary guestbook form is collapsed by default and disclosed by an accessible `leave a message` CTA.
-- Supabase SDK (`@supabase/supabase-js`) is lazy-loaded through `src/lib/supabase.js` only when configured and accessed.
 - Guestbook Turnstile tokens reset after every remote attempt (success or failure), owner reply drafts are isolated per message, likes without a session show inline Turnstile verification and auto-submit on completion, and local preview handles invalid reads and denied writes. Missing Turnstile for a new visitor or failed access checks keep public messages read-only.
-- Supabase guestbook migrations provide immediately published shared messages, anonymous likes, and one-level owner replies when public Supabase credentials are configured.
+- The guestbook uses a Convex HTTP action for shared messages, likes and one-level replies. No backend SDK loads in the browser.
 - Owner access uses a lazy-loaded private `/owner/login` magic-link flow. Owner identity, replies, deletion controls, and the `liked by caur` marker are verified by database functions rather than visitor-submitted names.
-- Direct table access is revoked; browser writes use validated RPC functions and anonymous Supabase Auth identities for rate limiting and like deduplication.
-- Public guestbook reads use a narrowly granted `anon` RPC without creating anonymous Auth users and load only near the viewport.
-- Anonymous owner checks are skipped, and owner-verification failures degrade to read-only rather than hiding loaded messages.
+- Internal mutations enforce role permissions, rate limits and per-session like deduplication.
+- Public reads load near the viewport without creating sessions.
+- A failed authenticated read retries without credentials in read-only mode.
 - Turnstile protects anonymous session creation and owner magic-link requests when the public site key and server-side secret are configured.
 - The fixed preloader has been removed.
 - Lenis is disabled on `/` and for reduced-motion users; on internal routes it loads lazily with `autoRaf: true`, supports hash links, and coordinates route scroll resets without conflicting `window.scrollTo` calls.
@@ -70,21 +69,21 @@ This file describes what exists now. It is not a wish list.
 
 ### Guestbook
 
-- No local `.env` is configured, so `localStorage` is available only during Vite development; production renders an unavailable state when Supabase is missing.
-- The deployed public guestbook RPC returned HTTP 200 in a fresh browser. Verify the migration history before applying any SQL to the existing database.
-- Remote writes, CAPTCHA, owner email delivery and provider-level Auth rate limits remain unverified.
+- Missing Convex configuration enables a local development preview only. Production shows the unavailable state.
+- Production still needs a verified transfer from the legacy Supabase database before the frontend switches.
+- Tested visitor and owner actions against local Convex. Live CAPTCHA, email delivery, production import and cloud writes remain unverified.
 
 ## Next Work
 
 1. Add real project case studies and screenshots to `src/data/projects.js`.
 2. Verify direct route loads on the Cloudflare Pages deployment.
 3. Add dedicated social-preview artwork.
-4. Verify Supabase Auth, redirect URLs, and production CAPTCHA against the active project.
+4. Verify Convex deployment, transferred records, owner email and CAPTCHA.
 5. Run final accessibility, performance, and cross-browser audits.
 
 ## Blocked Decisions
 
-- Supabase project URL and publishable key for each deployment environment.
+- Convex HTTP URL, Turnstile secrets and Resend sender configuration per deployment.
 
 ## Update Rule
 

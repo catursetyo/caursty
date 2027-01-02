@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isTurnstileConfigured, turnstileSiteKey } from '../../lib/supabase';
+import { isTurnstileConfigured, turnstileSiteKey } from '../../lib/guestbookApi';
 
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let turnstileLoader;

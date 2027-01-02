@@ -14,7 +14,7 @@
 - `@fontsource/inter`
 - `@fontsource/poppins`
 - `@fontsource/dm-sans`
-- `@supabase/supabase-js` (dynamically imported when Supabase is configured)
+- `convex` (server functions and CLI) and `convex-test` (development tests)
 - `three` (dynamically imported for the 3D hero background only, with static WebP fallback)
 
 ## Removed Dependencies
@@ -27,9 +27,9 @@
 
 Approved only for the 3D hero background. Keep the renderer in the dynamically imported Home effect and retain the static WebP fallback.
 
-### `@supabase/supabase-js`
+### `convex`
 
-Approved because the guestbook uses Supabase anonymous Auth, owner magic links, session changes, and PostgreSQL RPC calls. Loaded lazily through `src/lib/supabase.js`; no service-role secret is shipped to the browser.
+Approved for guestbook storage and HTTP actions in ADR 008. Browser code uses fetch. The test package exercises private functions without cloud credentials.
 
 ### `react-router-dom`
 

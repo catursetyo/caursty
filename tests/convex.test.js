@@ -79,3 +79,45 @@ test('public HTTP reads need no session and clients cannot forge owner or bypass
     else process.env.SITE_ORIGINS = old;
   }
 });
+
+test('Turnstile hostname, fixed mailbox, session issuance and single-use email login', async () => {
+  const t = setup();
+  const origin = 'https://caursty.space';
+  const env = { SITE_ORIGINS: origin, EMAIL_FROM: 'guestbook@caursty.space', RESEND_API_KEY: 'test', TURNSTILE_SECRET_KEY: 'test' };
+  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  const original = globalThis.fetch;
+  const sent = [];
+  globalThis.fetch = async (url, opts) => {
+    if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
+      return Response.json({ success: true, hostname: opts.body.get('response') });
+    }
+    if (url !== 'https://api.resend.com/emails') throw Error('Unexpected network request');
+    sent.push(JSON.parse(opts.body));
+    return Response.json({});
+  };
+  const call = (data, key) => t.fetch('/guestbook', {
+    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (key || '') },
+    body: JSON.stringify(data),
+  });
+  try {
+    const token = 'caursty.space';
+    expect((await call({ op: 'visitor', token: 'other.site' })).status).toBe(403);
+    const visitor = await (await call({ op: 'visitor', token })).json();
+    expect(await (await call({ op: 'access' }, visitor.key)).json()).toEqual({ hasSession: true, isOwner: false });
+    await call({ op: 'login', token, email: 'visitor@example.com' });
+    expect(sent).toHaveLength(0);
+    await call({ op: 'login', token, email: 'catursetyo26@gmail.com' });
+    expect(sent[0].to).toEqual(['catursetyo26@gmail.com']);
+    const link = sent[0].text.split('#verify=')[1];
+    const owner = await (await call({ op: 'verify', link })).json();
+    expect((await (await call({ op: 'access' }, owner.key)).json()).isOwner).toBe(true);
+    expect((await call({ op: 'verify', link })).status).toBe(403);
+  } finally {
+    globalThis.fetch = original;
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});

@@ -17,13 +17,13 @@ A public guestbook is production-ready only when it has:
 - like deduplication,
 - loading, success, empty, error, and unavailable states.
 
-Supabase is the selected production provider. `localStorage` exists only in Vite development mode; production shows an unavailable state when Supabase is not configured.
+Convex stores shared messages. Production shows an unavailable state when the HTTP endpoint is missing.
 
-Leave the example values blank for a local preview. Older example placeholders are ignored. Preview writes happen only on submit or like. Blocked or full storage leaves unsaved text in the form. Missing Turnstile configuration leaves public reads available and hides actions that require verification.
+Leave the example values blank for a local preview. Blocked or full storage preserves unsaved text. Missing Turnstile prevents writes requiring a new session.
 
-Public message reads use the `anon` role through `get_guestbook_entries()` and do not create an Auth user. That function returns approved rows only when no user session exists; all write and owner functions remain restricted to `authenticated`. Owner verification failure degrades the page to read-only rather than hiding successfully loaded messages.
+Public reads return only approved messages. With a session, authors also see their own messages and the owner sees every entry. Failed authenticated reads retry without credentials in read-only mode.
 
-The embedded guestbook loads only when it approaches the viewport. Anonymous Auth users are created only after a visitor submits a write with a valid Turnstile token. Existing sessions do not need another token for later writes. Anonymous sessions skip the unnecessary owner RPC.
+The embedded guestbook loads near the viewport. Visitor sessions start after Turnstile verification on the first write. Existing sessions are reused.
 
 ## Message Rules
 
@@ -113,13 +113,13 @@ Use `aria-live` for submission feedback.
 
 ## Owner Replies
 
-Owner identity is verified by Supabase Auth and the `is_guestbook_owner()` database function. The private `/owner/login` route sends a magic link only to a pre-existing owner account. The guestbook exposes reply, delete, and logout controls inline after verification; no admin dashboard is required.
+The private `/owner/login` route requests a one-time email link via Convex and Resend. Only the configured mailbox can receive it. After verification, the guestbook offers reply, delete and logout controls.
 
-The owner email currently lives in the migration as a deliberate single-owner rule. Changing it requires a new migration, not a browser environment variable.
+The single owner address is fixed in `convex/http.js` and matched by the legacy export query. Links last ten minutes, with a one-minute request cooldown. Owner sessions last one day. Visitor sessions last one year. The browser stores an opaque bearer token, and Convex stores its digest.
 
-## Supabase Setup
+## Convex Setup
 
-Follow the [Supabase and Cloudflare checklist](../konfigurasi.md) to check existing migrations, configure Auth and Turnstile, deploy Pages and verify guestbook permissions. Review pending messages before applying the immediate-publication migration.
+Follow the [migration and deployment checklist](../konfigurasi.md) before switching production.
 
 ## Cloudflare Traffic Protection
 
@@ -142,7 +142,7 @@ This uses Cloudflare's verified-bot fields to allow search indexing and social p
 - Validate on server and client.
 - Limit request size.
 - Rate-limit writes.
-- Store only the random Supabase Auth user ID needed for rate limiting and like deduplication; do not store visitor IP addresses.
+- Use anonymous identifiers for rate limiting and like deduplication. Do not store visitor IP addresses.
 - Let the owner delete abusive or unwanted content after publication.
 
 ## Acceptance Criteria

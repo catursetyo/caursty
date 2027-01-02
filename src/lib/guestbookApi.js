@@ -1,144 +1,111 @@
-import { getSupabase, isSupabaseConfigured } from './supabase';
 import { nestEntries } from './guestbook';
 
-export { isSupabaseConfigured };
+const site = import.meta.env.VITE_CONVEX_SITE_URL?.trim().replace(/\/+$/, '');
+export const isGuestbookConfigured = Boolean(site);
+export const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || '';
+export const isTurnstileConfigured = Boolean(turnstileSiteKey);
+const storageKey = 'caursty:session:' + site;
+let memoryKey = '';
+
+function session() {
+  try {
+    return memoryKey || localStorage.getItem(storageKey) || '';
+  } catch {
+    return memoryKey;
+  }
+}
+
+function remember(key) {
+  memoryKey = '';
+  try {
+    if (key) localStorage.setItem(storageKey, key);
+    else localStorage.removeItem(storageKey);
+  } catch {
+    memoryKey = key;
+  }
+}
+
+async function request(op, data = {}, key = session()) {
+  if (!site) throw Error('Guestbook unavailable');
+  const headers = { 'Content-Type': 'application/json' };
+  if (key) headers.Authorization = 'Bearer ' + key;
+  const response = await fetch(site + '/guestbook', {
+    method: 'POST', headers, body: JSON.stringify({ op, ...data }),
+    signal: AbortSignal.timeout(15000), redirect: 'error',
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    if (result.code === 'captcha_required' && key && session() === key) remember('');
+    throw Object.assign(Error('Guestbook request failed'), { code: result.code });
+  }
+  if (result.hasSession === false && key && session() === key) remember('');
+  return result;
+}
 
 export async function fetchGuestbook() {
-  const supabase = await getSupabase();
-  if (!supabase) throw new Error('Guestbook backend is unavailable.');
-
-  const [{ data: rows, error }, owner] = await Promise.all([
-    supabase.rpc('get_guestbook_entries'),
-    getOwnerAccess().catch(() => null),
-  ]);
-
-  if (error) throw error;
-  return {
-    messages: nestEntries(rows ?? []),
-    accessFailed: !owner,
-    isOwner: Boolean(owner?.isOwner),
-    hasSession: Boolean(owner?.session),
-  };
+  const key = session();
+  let result;
+  try {
+    result = await request('read', {}, key);
+  } catch (error) {
+    if (!key) throw error;
+    result = await request('read', {}, '');
+    result.accessFailed = true;
+  }
+  return { messages: nestEntries(result.rows), accessFailed: !!result.accessFailed,
+    isOwner: result.isOwner, hasSession: result.hasSession };
 }
 
-export async function submitGuestbookMessage(entry, captchaToken) {
-  const supabase = await ensureGuestbookClient(captchaToken);
-  const { error } = await supabase.rpc('submit_guestbook_message', {
-    p_author_name: entry.name,
-    p_body: entry.message,
-  });
-  if (error) throw error;
+async function visitorWrite(op, data, token) {
+  let key = session();
+  if (!key && token) {
+    ({ key } = await request('visitor', { token }, ''));
+    remember(key);
+  }
+  return request(op, data, key);
 }
 
-export async function submitOwnerReply(entryId, body) {
-  const supabase = await getSupabase();
-  if (!supabase) throw new Error('Guestbook backend is unavailable.');
-  const { error } = await supabase.rpc('reply_to_guestbook', {
-    p_body: body,
-    p_parent_id: entryId,
-  });
-  if (error) throw error;
-}
+export const submitGuestbookMessage = ({ name, message }, token) =>
+  visitorWrite('message', { name, body: message }, token);
+export const toggleRemoteLike = (id, token) => visitorWrite('like', { id }, token);
+export const submitOwnerReply = (id, body) => request('reply', { id, body });
+export const deleteGuestbookEntry = id => request('delete', { id });
+export const requestOwnerMagicLink = (email, token) => request('login', { email, token }, '');
 
-export async function toggleRemoteLike(entryId, captchaToken) {
-  const supabase = await ensureGuestbookClient(captchaToken);
-  const { error } = await supabase.rpc('toggle_guestbook_like', { p_entry_id: entryId });
-  if (error) throw error;
-}
-
-export async function moderateGuestbookEntry(entryId, action) {
-  const supabase = await getSupabase();
-  if (!supabase) throw new Error('Guestbook backend is unavailable.');
-  const { error } = await supabase.rpc('moderate_guestbook_entry', {
-    p_action: action,
-    p_entry_id: entryId,
-  });
-  if (error) throw error;
-}
-
-export async function requestOwnerMagicLink(email, captchaToken) {
-  const supabase = await getSupabase();
-  if (!supabase) throw new Error('Owner access is unavailable.');
-  if (!captchaToken) throw captchaRequiredError();
-
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      captchaToken,
-      emailRedirectTo: `${window.location.origin}/owner/login`,
-      shouldCreateUser: false,
-    },
-  });
-  if (error) throw error;
-}
-
+let verification;
 export async function getOwnerAccess() {
-  const supabase = await getSupabase();
-  if (!supabase) return { isOwner: false, session: null };
-
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) throw sessionError;
-  const session = sessionData.session;
-  if (!session || session.user.is_anonymous) return { isOwner: false, session };
-
-  const { data: isOwner, error } = await supabase.rpc('is_guestbook_owner');
-  if (error) throw error;
-  return { isOwner: Boolean(isOwner), session };
+  const link = new URLSearchParams(window.location.hash.slice(1)).get('verify');
+  if (link) {
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    verification = request('verify', { link }, '').then(({ key }) => remember(key))
+      .finally(() => { verification = undefined; });
+  }
+  await verification;
+  if (!session()) return { isOwner: false, hasSession: false };
+  return request('access');
 }
 
 export async function signOutOwner() {
-  const supabase = await getSupabase();
-  if (!supabase) return;
-  const { error } = await supabase.auth.signOut({ scope: 'local' });
-  if (error) throw error;
+  try {
+    await request('logout');
+  } catch (error) {
+    if (error.code !== 'captcha_required') throw error;
+  }
+  remember('');
 }
 
-export async function hasGuestbookSession(loadClient = getSupabase) {
+export async function hasGuestbookSession(check = () => request('access')) {
   try {
-    const supabase = await loadClient();
-    if (!supabase) return false;
-    const { data, error } = await supabase.auth.getSession();
-    return !error && Boolean(data?.session);
+    return (await check())?.hasSession === true;
   } catch {
     return false;
   }
 }
 
 export function onOwnerAuthChange(callback) {
-  if (!isSupabaseConfigured) return () => {};
-  let active = true;
-  let unsubscribe;
-  getSupabase()
-    .then((supabase) => {
-      if (!active || !supabase) return;
-      const { data } = supabase.auth.onAuthStateChange(() => callback());
-      unsubscribe = () => data.subscription.unsubscribe();
-    })
-    .catch(() => {});
-  return () => {
-    active = false;
-    unsubscribe?.();
+  const sync = event => {
+    if (!event.key || event.key === storageKey) callback();
   };
-}
-
-async function ensureGuestbookClient(captchaToken) {
-  const supabase = await getSupabase();
-  if (!supabase) throw new Error('Guestbook backend is unavailable.');
-
-  const { data, error } = await supabase.auth.getSession();
-  if (error) throw error;
-  if (data.session) return supabase;
-  if (!captchaToken) throw captchaRequiredError();
-
-  const { error: anonymousError } = await supabase.auth.signInAnonymously({
-    options: { captchaToken },
-  });
-  if (anonymousError) throw anonymousError;
-  return supabase;
-}
-
-function captchaRequiredError() {
-  const error = new Error('Complete the spam verification before continuing.');
-  error.code = 'captcha_required';
-  return error;
+  window.addEventListener('storage', sync);
+  return () => window.removeEventListener('storage', sync);
 }

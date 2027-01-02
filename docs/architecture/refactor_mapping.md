@@ -24,7 +24,7 @@ This is the canonical refactor map.
 | `src/pages/ProjectDetail.jsx` | Project case study | Renders `/projects/:slug` with structured case-study sections and missing-project fallback. |
 | `src/pages/Blog.jsx` | Blog index | Shares published list and empty state with Home via `Link`. |
 | `src/pages/BlogPost.jsx` | Blog detail | Uses `useParams`, filters `published`, and renders missing-post fallback. |
-| `src/pages/Guestbook.jsx` | Embedded guestbook | Lazily loaded Supabase-backed guestbook with inline like Turnstile verification, per-entry reply drafts, captcha resets on failure, and validated dev localStorage fallback. |
+| `src/pages/Guestbook.jsx` | Embedded guestbook | Lazily loaded Convex-backed guestbook with inline like Turnstile verification, per-entry reply drafts, captcha resets on failure, and validated dev localStorage fallback. |
 | `src/pages/OwnerLogin.jsx` | Private owner access | Lazily loaded unlisted route; authenticates by magic link and exposes controls inline in Guestbook. |
 | `src/pages/NotFound.jsx` | Application 404 | Catch-all route (`*`) in React Router using `<Link to="/">`. |
 | `src/pages/About.jsx` | Legacy brutalist page | Deleted after confirming no imports or links remained. |
@@ -32,8 +32,8 @@ This is the canonical refactor map.
 | `src/data/posts.js` | Blog source data | Empty array with `getPublishedPosts` and `findPublishedPost`; route intentionally visible without filler. |
 | `src/data/socials.js` | Contact source data | Keep. |
 | `src/lib/guestbook.js` | Guestbook transformations | Pure row nesting, local preview helpers, and `parseStoredMessages` validation (covered by `guestbook.test.js`). |
-| `src/lib/guestbookApi.js` | Guestbook API boundary | Supabase Auth and RPC calls through lazy `getSupabase()`. |
-| `src/lib/supabase.js` | Supabase client loader | Lazy-imports `@supabase/supabase-js` only when configured and needed. |
+| `src/lib/guestbookApi.js` | Guestbook API | Fetch, anonymous sessions and owner links. |
+| `convex/` | Shared backend | Replaces the Supabase client and RPC layer. |
 | `src/lib/viewCounter.js` | Counter adapter | Provider-neutral Abacus helper with `parseViewCount` preserving valid zero values. |
 | `index.html` | Document metadata | Absolute `og:image`, Twitter card and favicon. Vite generates initial route tags and AppShell updates them on navigation. |
 | `.github/workflows/ci.yml` | Continuous integration | Runs `bun install --frozen-lockfile`, `bun test`, `bun run lint`, and `bun run build`. |
@@ -50,8 +50,8 @@ src/pages/NotFound.jsx
 src/pages/OwnerLogin.jsx
 src/lib/api.js
 src/lib/guestbookApi.js
-src/lib/supabase.js
-supabase/migrations/202607120001_guestbook.sql
+convex/http.js
+convex/guestbook.js
 public/og-image.jpg
 ```
 

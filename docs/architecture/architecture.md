@@ -11,7 +11,7 @@ Keep:
 - Lenis (dynamically imported on internal routes when reduced motion is off).
 - Lucide React.
 - Space Grotesk and approved local families through `@fontsource`.
-- Supabase JS (dynamically imported for guestbook Auth and RPC calls).
+- Convex backend with a fetch-based HTTP client in the lazy guestbook and owner modules.
 - Three.js (dynamically imported for the 3D hero background only).
 
 Do not migrate to Next.js for this redesign.
@@ -149,7 +149,7 @@ If the content shape becomes cumbersome, TypeScript migration may be considered 
 
 Use one small API client layer for external requests.
 
-The guestbook boundary is `src/lib/guestbookApi.js`. It uses anonymous Auth for visitors, magic-link Auth for the single owner, and database RPC functions for every read or write. Public Supabase URL and publishable key may be exposed; secret and service-role keys may not.
+The guestbook boundary is `src/lib/guestbookApi.js`. It calls the Convex HTTP endpoint. Internal functions verify sessions, authorize owner actions and handle persistence. Server secrets stay in Convex.
 
 Each request must expose:
 

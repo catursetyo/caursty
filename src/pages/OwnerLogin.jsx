@@ -3,25 +3,25 @@ import { ArrowLeft, LogIn, LogOut } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   getOwnerAccess,
-  isSupabaseConfigured,
+  isGuestbookConfigured,
+  isTurnstileConfigured,
   onOwnerAuthChange,
   requestOwnerMagicLink,
   signOutOwner,
 } from '../lib/guestbookApi';
-import { isTurnstileConfigured } from '../lib/supabase';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 export default function OwnerLogin() {
   const busyRef = useRef(false);
   const [email, setEmail] = useState('');
-  const [access, setAccess] = useState({ isOwner: false, session: null });
+  const [access, setAccess] = useState({ isOwner: false, hasSession: false });
   const [status, setStatus] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(isGuestbookConfigured);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return undefined;
+    if (!isGuestbookConfigured) return undefined;
 
     let active = true;
     const refreshAccess = () => {
@@ -73,7 +73,7 @@ export default function OwnerLogin() {
     setStatus('');
     try {
       await signOutOwner();
-      setAccess({ isOwner: false, session: null });
+      setAccess({ isOwner: false, hasSession: false });
       setStatus('Owner session ended.');
     } catch {
       setStatus('Could not sign out.');
@@ -91,10 +91,10 @@ export default function OwnerLogin() {
       <p className="meta">private access</p>
       <h1 className="page-title">Guestbook owner</h1>
 
-      {!isSupabaseConfigured && <p className="muted owner-login-copy">Owner access is not available on this deployment.</p>}
+      {!isGuestbookConfigured && <p className="muted owner-login-copy">Owner access is not available on this deployment.</p>}
       {loading && <p className="muted owner-login-copy">Checking owner access...</p>}
 
-      {!loading && isSupabaseConfigured && access.isOwner && (
+      {!loading && isGuestbookConfigured && access.isOwner && (
         <div className="owner-login-panel">
           <p>You are signed in as caur. Owner controls are now available in the homepage guestbook.</p>
           <div className="owner-login-actions">
@@ -106,13 +106,13 @@ export default function OwnerLogin() {
         </div>
       )}
 
-      {!loading && isSupabaseConfigured && !access.isOwner && !isTurnstileConfigured && (
+      {!loading && isGuestbookConfigured && !access.isOwner && !isTurnstileConfigured && (
         <p className="muted">Owner sign-in is temporarily unavailable.</p>
       )}
 
-      {!loading && isSupabaseConfigured && !access.isOwner && isTurnstileConfigured && (
+      {!loading && isGuestbookConfigured && !access.isOwner && isTurnstileConfigured && (
         <form className="owner-login-form" onSubmit={handleLogin}>
-          {access.session && <p className="muted">This session does not have owner access.</p>}
+          {access.hasSession && <p className="muted">This session does not have owner access.</p>}
           <label className="field">
             <span>Owner email</span>
             <input type="email" autoComplete="email" value={email} required onChange={(event) => setEmail(event.target.value)} />
@@ -121,7 +121,7 @@ export default function OwnerLogin() {
           <button className="command-button" type="submit" disabled={loading || !captchaToken}>
             send magic link <LogIn aria-hidden="true" />
           </button>
-          {access.session && (
+          {access.hasSession && (
             <button className="guestbook-text-button soft-link" type="button" onClick={handleLogout} disabled={loading}>
               clear current session
             </button>

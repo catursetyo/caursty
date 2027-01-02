@@ -237,35 +237,9 @@ test('runRemoteAction preserves state on mutation failure and unlocks even if on
   expect(busyId).toBe('');
 });
 
-test('hasGuestbookSession handles active sessions, errors, and thrown rejections safely', async () => {
+test('session checks require a server-confirmed session and fail closed', async () => {
   expect(await hasGuestbookSession(async () => null)).toBe(false);
-  expect(
-    await hasGuestbookSession(async () => ({
-      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } }, error: null }) },
-    })),
-  ).toBe(true);
-  expect(
-    await hasGuestbookSession(async () => ({
-      auth: { getSession: async () => ({ data: { session: null }, error: null }) },
-    })),
-  ).toBe(false);
-  expect(
-    await hasGuestbookSession(async () => ({
-      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } }, error: new Error('expired') }) },
-    })),
-  ).toBe(false);
-  expect(
-    await hasGuestbookSession(async () => ({
-      auth: {
-        getSession: async () => {
-          throw new Error('storage blocked');
-        },
-      },
-    })),
-  ).toBe(false);
-  expect(
-    await hasGuestbookSession(async () => {
-      throw new Error('chunk failed');
-    }),
-  ).toBe(false);
+  expect(await hasGuestbookSession(async () => ({ hasSession: true }))).toBe(true);
+  expect(await hasGuestbookSession(async () => ({ hasSession: false }))).toBe(false);
+  expect(await hasGuestbookSession(async () => { throw Error('offline'); })).toBe(false);
 });

@@ -3,22 +3,22 @@ import { ChevronDown, Heart, LogOut, MessageCircle, Send, Trash2 } from 'lucide-
 import {
   fetchGuestbook,
   hasGuestbookSession,
-  isSupabaseConfigured,
-  moderateGuestbookEntry,
+  isGuestbookConfigured,
+  isTurnstileConfigured,
+  deleteGuestbookEntry,
   signOutOwner,
   submitGuestbookMessage,
   submitOwnerReply,
   toggleRemoteLike,
 } from '../lib/guestbookApi';
 import { addMessage, parseStoredMessages, runRemoteAction, toggleLike } from '../lib/guestbook';
-import { isTurnstileConfigured } from '../lib/supabase';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 const STORAGE_KEY = 'caur_guestbook';
 const dateFormatter = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
 export default function Guestbook({ embedded = false }) {
-  const remote = isSupabaseConfigured;
+  const remote = isGuestbookConfigured;
   const localPreview = !remote && import.meta.env.DEV;
   const sectionRef = useRef(null);
   const busyRef = useRef(false);
@@ -224,7 +224,7 @@ export default function Guestbook({ embedded = false }) {
 
   async function handleDelete(entryId) {
     await runRemoteAction(busyRef, `delete:${entryId}`, setBusyId, setStatus, {
-      mutate: () => moderateGuestbookEntry(entryId, 'delete'),
+      mutate: () => deleteGuestbookEntry(entryId),
       onMutated: () => {
         setReplyTo((current) => (current === entryId ? null : current));
         setReplyDrafts((drafts) => {
