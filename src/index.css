@@ -833,13 +833,10 @@ html:has(.home-page) body {
   width: fit-content;
   align-items: center;
   gap: 0.55rem;
+  margin-top: 1.5rem;
   color: var(--text);
   font-size: 0.82rem;
   font-weight: 600;
-}
-
-.work-action {
-  margin-top: 1.5rem;
 }
 
 .work-action svg {
@@ -942,7 +939,7 @@ html:has(.home-page) body {
 }
 
 .field > span {
-  color: rgb(255 255 255 / 0.48);
+  color: var(--muted);
   font-family: var(--font-meta);
   font-size: 0.625rem;
   letter-spacing: 0;
@@ -1053,7 +1050,7 @@ html:has(.home-page) body {
 
 .guestbook-header p {
   margin: 0;
-  color: rgb(255 255 255 / 0.58);
+  color: var(--muted);
   font-family: var(--font-meta);
   font-size: 0.6875rem;
   letter-spacing: 0;
@@ -1066,14 +1063,13 @@ html:has(.home-page) body {
 }
 
 .guestbook-header time {
-  color: rgb(255 255 255 / 0.22);
+  color: var(--faint);
   font-family: var(--font-meta);
   font-size: 0.625rem;
   letter-spacing: 0;
 }
 
-.guestbook-like,
-.guestbook-reply {
+.guestbook-like {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -1086,17 +1082,12 @@ html:has(.home-page) body {
 
 .guestbook-message {
   margin: 0.25rem 0 0;
-  color: rgb(255 255 255 / 0.56);
+  color: rgb(255 255 255 / 0.82);
   font-family: var(--font-copy);
   font-size: 0.8125rem;
   font-weight: 300;
   line-height: 1.6;
   overflow-wrap: anywhere;
-}
-
-.guestbook-reply {
-  margin-top: 0.8rem;
-  padding: 0;
 }
 
 .guestbook-replies {
