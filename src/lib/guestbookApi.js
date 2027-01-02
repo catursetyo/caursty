@@ -1,7 +1,7 @@
-import { isSupabaseConfigured, isTurnstileConfigured, supabase } from './supabase';
+import { isSupabaseConfigured, supabase } from './supabase';
 import { nestEntries } from './guestbook';
 
-export { isSupabaseConfigured, isTurnstileConfigured };
+export { isSupabaseConfigured };
 
 export async function fetchGuestbook() {
   if (!supabase) throw new Error('Guestbook backend is unavailable.');
