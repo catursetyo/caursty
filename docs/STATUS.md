@@ -8,6 +8,8 @@ This file describes what exists now. It is not a wish list.
 
 ## Done
 
+- Convex HTTP actions and private guestbook functions support atomic legacy snapshot import, server-side Turnstile, visitor sessions and one-time owner email links. Production cutover requires operator access.
+
 - An unused Turnstile configuration re-export was removed.
 
 - Bun 1.4.5 is the local runtime and package manager. The migrated `bun.lock` replaces `package-lock.json`.
