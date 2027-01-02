@@ -25,6 +25,30 @@ function manuscript() {
   return texture;
 }
 
+export function viewportMetrics(width, height) {
+  if (!(width > 0 && height > 0)) return null;
+  const ratio = Math.min(1, Math.sqrt(2_000_000 / (width * height)));
+  return {
+    renderWidth: width * ratio,
+    renderHeight: height * ratio,
+    aspect: width / height,
+  };
+}
+
+export function stepSimulationClock(clock, now, paused) {
+  const rawDt = clock.previous ? Math.min(Math.max((now - clock.previous) / 1000, 0), .1) : 0;
+  clock.previous = now;
+  if (paused) return 0;
+  clock.elapsed += rawDt;
+  return rawDt;
+}
+
+export function canGrabHit(hit, wall, pageCount, capacity) {
+  if (!hit) return false;
+  if (hit.object === wall) return pageCount < capacity;
+  return hit.instanceId >= 0 && hit.instanceId < pageCount;
+}
+
 export function animatePages(hero, context, opening) {
   const canvas = context.canvas;
   const renderer = new WebGLRenderer({ canvas, context });
@@ -46,9 +70,9 @@ export function animatePages(hero, context, opening) {
     [.45, .73, .14], [.8, .64, .19],
   ].map((rest, i) => ({ rest, seed: i * .19, matrix: new Matrix4() }));
 
-  let width, height, frame;
+  let width = 0, height = 0, frame;
   let paused = hero.dataset.panel === 'true';
-  let previous = 0;
+  const clock = { previous: 0, elapsed: 0 };
   let release = opening ? 0 : 1;
   let pending = opening;
   let grabbed;
@@ -57,9 +81,10 @@ export function animatePages(hero, context, opening) {
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const ratio = Math.min(1, Math.sqrt(2_000_000 / (width * height)));
-    renderer.setSize(width * ratio, height * ratio, false);
-    const aspect = width / height;
+    const metrics = viewportMetrics(width, height);
+    if (!metrics) return;
+    renderer.setSize(metrics.renderWidth, metrics.renderHeight, false);
+    const { aspect } = metrics;
     camera.aspect = aspect;
     wall.position.set(3 * aspect, 0, -5.2);
     wall.scale.z = Math.min(aspect, 1);
@@ -69,6 +94,7 @@ export function animatePages(hero, context, opening) {
   }
 
   function pick(event) {
+    if (!(width > 0 && height > 0)) return;
     pointer.value.set(event.clientX / width * 2 - 1, 1 - event.clientY / height * 2);
     if (grabbed || paused) return;
     ray.setFromCamera(pointer.value, camera);
@@ -100,7 +126,7 @@ export function animatePages(hero, context, opening) {
     if (!event.isPrimary || event.button !== 0 || grabbed) return;
     picked = false;
     const hit = pick(event);
-    if (!hit || pages.length >= air.instanceMatrix.count) return;
+    if (!canGrabHit(hit, wall, pages.length, air.instanceMatrix.count)) return;
     picked = true;
     if (hit.object === wall) {
       grabbed = detachSheet(wall, hit.instanceId);
@@ -211,15 +237,15 @@ export function animatePages(hero, context, opening) {
   }
 
   function render(now) {
-    const dt = Math.min((now - previous) / 1000, .1);
-    previous = now;
-    time.value = now / 1000;
+    if (!(width > 0 && height > 0)) return;
+    const dt = stepSimulationClock(clock, now, paused);
+    time.value = clock.elapsed;
     const entered = hero.dataset.entered === 'true';
     release = MathUtils.damp(release, Number(entered), 2.5, dt);
     const hovering = pointer.value.x >= -1;
     camera.position.x = MathUtils.damp(camera.position.x, hovering ? pointer.value.x * .15 : 0, 3, dt);
     camera.position.y = MathUtils.damp(camera.position.y, hovering ? pointer.value.y * .1 : 0, 3, dt);
-    wall.position.z = -5.2 + release * .32 + Math.sin(now * .00032) * .05;
+    wall.position.z = -5.2 + release * .32 + Math.sin(clock.elapsed * .32) * .05;
     pulse *= Math.exp(-3.5 * dt);
     if (entered && pending) {
       pending = false;
@@ -247,7 +273,7 @@ export function animatePages(hero, context, opening) {
   function draw(now) {
     frame = requestAnimationFrame(draw);
     const fps = grabbed || pages.some(page => !page.rest) ? 60 : 30;
-    if (now - previous >= 1000 / fps - 1) render(now);
+    if (now - clock.previous >= 1000 / fps - 1) render(now);
   }
 
   function setPaused(value) {
@@ -255,7 +281,9 @@ export function animatePages(hero, context, opening) {
     cancelAnimationFrame(frame);
     if (paused) {
       if (grabbed) {
-        canvas.releasePointerCapture(grabbed.pointerId);
+        if (canvas.hasPointerCapture?.(grabbed.pointerId)) {
+          canvas.releasePointerCapture(grabbed.pointerId);
+        }
         launch(grabbed);
       }
       grabbed = null;
@@ -263,6 +291,7 @@ export function animatePages(hero, context, opening) {
       canvas.style.cursor = '';
       render(performance.now());
     } else {
+      if (clock.previous > 0) clock.previous = performance.now();
       frame = requestAnimationFrame(draw);
     }
   }
