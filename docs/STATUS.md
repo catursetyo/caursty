@@ -19,7 +19,7 @@ This file describes what exists now. It is not a wish list.
 - Menu panels crossfade in place and only the current panel accepts input. Closing restores focus to the selected link. The guestbook keeps its draft when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.
 - Reloading Home returns to Click to Continue. Direct section links open their panels. Each of the seven letters lifts and turns pale blue on hover.
-- Mouse speed controls a damped shake of the lens flare background only. Two continuous waves bend the SVG outlines across the full wordmark without pointer input. Reduced motion disables both effects.
+- Home renders The Fourth Wall in Three.js. Branching blue lightning lights and shakes nearby paper, peeling off two or three sheets before the stack refills. Fragments drift along the wall. Clicking, tapping, dragging or entering the menu removes sheets from the wall and sends them past the camera. Panels pause the scene and wordmark waves. Reduced motion or renderer failure uses the WebP.
 - The previous poster remains on internal routes and in the social metadata. Home no longer requests video.
 - The profile image is used only as a small avatar, not as the background.
 - `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.

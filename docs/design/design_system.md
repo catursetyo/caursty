@@ -22,7 +22,7 @@ Do not present multiple job titles that the project evidence cannot support.
 
 ## Homepage Rhythm
 
-The black hero has an opening screen and an eight-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
+The dark hero has an opening screen and an eight-link menu. Each section opens within the hero. Keep the homepage within one viewport. Only the selected panel or a menu too tall for the viewport may scroll internally.
 
 ## Color Tokens
 
@@ -109,8 +109,8 @@ Guidelines:
 
 ## Hero imagery
 
-- Use the approved black background with a soft upper-right lens flare from `public/background/black-glare.svg`.
-- Preserve the flare on narrow screens and keep the wordmark clear of its bright center.
+- Frame the 3D wall on the right. Vary sheet size, angle and depth in overlapping layers. Scatter brief blue lightning strikes across the visible paper with a localized glow and keep digital fragments near the wall's edge. Leave the sky dark and starless. Reserve `public/background/fourth-wall.webp` for the static fallback.
+- Shade the wordmark, menu and bottom-right contact area on narrow crops. Dim the artwork behind open panels.
 - The archive fades from black to `#19191e`. The profile image remains an avatar.
 
 ## Imagery
@@ -169,7 +169,7 @@ Internal pages:
 Allowed:
 
 - short first reveal,
-- damped mouse-driven background jitter and a continuous water distortion across the whole wordmark, with stationary link targets,
+- slow page curls, draggable sheets, a single wave of pages flying past the camera on entry and a continuous water distortion across the wordmark, with stationary link targets,
 - subtle opacity/position entrance,
 - a short crossfade with a slide for the incoming panel,
 - individual letters lifting and turning pale blue on hover,

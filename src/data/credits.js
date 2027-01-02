@@ -13,6 +13,7 @@ export const credits = [
       ['Abacus', 'Visit counter', 'https://v2.jasoncameron.dev/abacus/'],
       ['Supabase', 'Guestbook storage and sign-in', 'https://supabase.com/'],
       ['React', 'Interface components', 'https://react.dev/'],
+      ['Three.js', '3D paper wall', 'https://threejs.org/'],
       ['Vite', 'Development server and builds', 'https://vite.dev/'],
       ['Tailwind CSS', 'Utility styles', 'https://tailwindcss.com/'],
       ['Lenis', 'Smooth scrolling', 'https://lenis.darkroom.engineering/'],

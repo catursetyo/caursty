@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 // All contours use absolute coordinate pairs in the same SVG space.
 function waterFrames(d) {
@@ -26,17 +26,7 @@ function Outline({ d, start, width, flowing }) {
   );
 }
 
-export default function Wordmark({ paused }) {
-  const [motion, setMotion] = useState(false);
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    const update = () => setMotion(preference.matches);
-    update();
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, []);
-
-  const flowing = motion && !paused;
+export default function Wordmark({ flowing }) {
   return (
     <svg className="home-mark" role="img" aria-label="caursty" viewBox="0 -90 476 120" width="476" height="120">
       <Outline flowing={flowing} start={0} width={66.15} d="M24.9 -59.63L24.9 -59.63Q29.1 -61.61 33.6 -61.61L33.6 -61.61Q40.95 -61.61 46.88 -57.16Q52.8 -52.7 53.7 -46.1L53.7 -46.1Q53.7 -45.77 53.77 -45.11Q53.85 -44.45 53.85 -44.29L53.85 -44.29Q53.85 -37.52 49.05 -37.52L49.05 -37.52Q48 -37.52 47.4 -37.69L47.4 -37.69Q41.1 -39.17 41.1 -46.43L41.1 -46.43Q41.1 -48.08 41.25 -48.91L41.25 -48.91Q41.55 -51.55 41.55 -52.04L41.55 -52.04Q41.55 -54.19 39.6 -55.34L39.6 -55.34Q37.2 -56.66 34.65 -56.66L34.65 -56.66Q30.45 -56.66 27.3 -53.69L27.3 -53.69Q21.6 -48.41 21.6 -33.73L21.6 -33.73Q21.6 -33.07 21.68 -31.75Q21.75 -30.43 21.75 -29.77L21.75 -29.77Q23.1 -9.96 38.4 -6.83L38.4 -6.83Q39 -6.66 40.5 -6.66L40.5 -6.66Q43.95 -6.66 47.25 -8.32Q50.55 -9.96 51.75 -12.28L51.75 -12.28Q52.95 -14.92 54.6 -14.92L54.6 -14.92Q55.95 -14.92 57.3 -13.1L57.3 -13.1Q57.6 -12.44 57.6 -12.11L57.6 -12.11Q57.6 -9.64 53.4 -5.43Q49.2 -1.22 45.45 -0.4L45.45 -0.4Q42.3 0.43 37.65 0.43L37.65 0.43Q30.6 0.43 24.3 -1.96Q18 -4.36 14.55 -8.48L14.55 -8.48Q8.25 -15.91 8.25 -30.26L8.25 -30.26Q8.25 -37.19 10.2 -42.14Q12.15 -47.09 16.57 -52.45Q21 -57.81 24.9 -59.63Z" />

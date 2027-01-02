@@ -18,6 +18,10 @@
 
 ## Approved Addition
 
+### `three`
+
+Approved only for the 3D hero background. Keep the renderer in the dynamically imported Home effect and retain the static WebP fallback.
+
 ### `@supabase/supabase-js`
 
 Approved because the guestbook uses Supabase anonymous Auth, owner magic links, session changes, and PostgreSQL RPC calls. The SDK replaces custom token and callback handling; no service-role secret is shipped to the browser.
@@ -41,8 +45,7 @@ The manual pathname switch is no longer the smallest reliable solution.
 - Full UI kits.
 - Shadcn registry adoption.
 - GSAP.
-- Three.js.
-- WebGL frameworks.
+- WebGL frameworks outside the approved hero exception.
 - CMS packages.
 - Global state libraries.
 - Form libraries for the small current forms.

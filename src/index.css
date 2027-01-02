@@ -348,10 +348,61 @@ html:has(.home-page) body {
 
 .home-backdrop {
   position: absolute;
-  inset: -4px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('/background/black-glare.svg') right top / cover no-repeat;
+  background: #030a16 center / cover no-repeat;
+  transition: opacity 360ms ease;
+}
+
+.home-backdrop[data-fallback="true"] {
+  background-image: url('/background/fourth-wall.webp');
+}
+
+.home-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 26% 85% at 56% 45%, #8ecaff45, transparent);
+}
+
+.home-backdrop canvas {
+  pointer-events: auto;
+  touch-action: pinch-zoom;
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero[data-panel="false"] .home-stage {
+  pointer-events: none;
+}
+
+.home-stage :is(.home-mark, .home-continue:enabled, .home-menu:not([inert])) {
+  pointer-events: auto;
+}
+
+.home-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 28% at 94% 100%, #000616f5 15%, transparent),
+    linear-gradient(to top, #010511a6, transparent 27%),
+    linear-gradient(to right, #020713c9 11%, #02071366 33%, transparent 57%),
+    #03112828;
+}
+
+.home-hero[data-panel="true"] .home-backdrop {
+  opacity: 0.12;
+}
+
+@media (max-aspect-ratio: 1) {
+  .home-backdrop::after {
+    background:
+      linear-gradient(to top, #010511f5, transparent 36%),
+      linear-gradient(100deg, #020713bb 33%, transparent 82%),
+      #03112840;
+  }
 }
 
 .home-signature {
@@ -1216,8 +1267,11 @@ html:has(.home-page) body {
     --inset: 9vw;
   }
 
-  .home-backdrop {
-    background-size: max(100%, 65rem) auto;
+  .home-backdrop::after {
+    background:
+      linear-gradient(to top, #010511fa 5%, transparent 33%),
+      linear-gradient(95deg, #020713cf 10%, transparent 88%),
+      linear-gradient(transparent 21%, #031128ad 40%, #03112899 53%, transparent 70%);
   }
 
   .home-location {
@@ -1286,6 +1340,13 @@ html:has(.home-page) body {
 }
 
 @media (max-height: 600px) and (min-width: 641px) {
+  .home-hero[data-entered="true"] .home-backdrop::after {
+    background:
+      linear-gradient(to right, #020713cf 26rem, transparent 38rem),
+      linear-gradient(to top, #010511fa, transparent 40%),
+      #03112828;
+  }
+
   .home-hero {
     --mark: min(45vw, 17rem);
     --rise: 13svh;
