@@ -1,6 +1,5 @@
 import { internalMutationGeneric as mutation, internalQueryGeneric as query } from 'convex/server';
 import { v } from 'convex/values';
-import { entry, like } from './schema';
 
 const owner = 'owner';
 const session = (db, digest) => db.query('sessions').withIndex('token', q => q.eq('digest', digest)).unique();
@@ -51,11 +50,6 @@ export const start = mutation({
       if (!row || !link || row.digest !== link || Date.now() - row.sent >= 600000) return false;
       await db.patch(row._id, { digest: '' });
     } else if (!visitor || visitor === owner) return false;
-    if (visitor?.startsWith('legacy:')) {
-      const authored = await db.query('entries').withIndex('byAuthor', q => q.eq('author_id', visitor)).first();
-      const voted = await db.query('likes').withIndex('byVoter', q => q.eq('user_id', visitor)).first();
-      if (!authored && !voted) return false;
-    }
     for (const old of await db.query('sessions').withIndex('expiry', q => q.lt('expires', Date.now())).take(20)) {
       await db.delete(old._id);
     }
@@ -111,33 +105,5 @@ export const write = mutation({
     if (previous) await db.patch(previous._id, change);
     else await db.insert('likes', { entry_id: id, user_id: user, created_at: now, ...change });
     if (user === owner) await db.patch(target._id, { owner_liked: change.active });
-  },
-});
-
-// One transaction for this small portfolio. Never merge into a live guestbook.
-export const importSnapshot = mutation({
-  args: { entries: v.array(entry), likes: v.array(like), owner_id: v.union(v.string(), v.null()) },
-  async handler({ db }, { entries, likes, owner_id }) {
-    if (await db.query('entries').first() || await db.query('likes').first()) throw Error('Destination is not empty');
-    const ids = new Map(entries.map(e => [e.id, e]));
-    if (ids.size !== entries.length) throw Error('Duplicate entry');
-    const actor = id => id === owner_id ? owner : 'legacy:' + id;
-    for (const row of entries) {
-      const parent = ids.get(row.parent_id);
-      if (row.parent_id !== null && (!parent || parent.parent_id !== null || row.author_role !== 'owner')) {
-        throw Error('Invalid reply');
-      }
-      if (row.author_role === 'owner' && row.author_id !== owner_id) throw Error('Check owner ID');
-      await db.insert('entries', { ...row, author_id: actor(row.author_id) });
-    }
-    const seen = new Set();
-    for (const row of likes) {
-      const key = row.entry_id + ':' + row.user_id;
-      if (!ids.has(row.entry_id) || seen.has(key)) throw Error('Invalid like');
-      seen.add(key);
-      await db.insert('likes', { ...row, user_id: actor(row.user_id) });
-    }
-    return { entries: entries.length, replies: entries.filter(e => e.parent_id).length,
-      likes: likes.length, active: likes.filter(l => l.active).length };
   },
 });
