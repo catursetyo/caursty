@@ -17,6 +17,7 @@ Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 | Area | File | Purpose |
 | --- | --- | --- |
 | Status | [`STATUS.md`](STATUS.md) | Current implementation state, gaps, next priorities, and blockers. |
+| Deployment | [Convex migration](konfigurasi.md) | Guestbook transfer, verification and rollback. |
 | Product | [`product/project_rules.md`](product/project_rules.md) | Scope, audience, content truth, priorities, and non-goals. |
 | Product | [`product/system_overview.md`](product/system_overview.md) | Current and target application shape, routes, and data. |
 | Architecture | [`architecture/architecture.md`](architecture/architecture.md) | Frontend structure, routing, data boundaries, scrolling, and deployment. |
