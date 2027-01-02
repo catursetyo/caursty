@@ -48,7 +48,7 @@ Acceptance:
 Tasks:
 
 - Lock usage of `caursty`, `Catur Setyo Ragil`, and `Catur/caur`.
-- Add an original hero poster and optimized video sources.
+- Add the lazy Three.js hero background with a static WebP fallback.
 - Tune overlay and crop for desktop/mobile.
 - Refine hero hierarchy and navigation visibility.
 - Fix ambient Surabaya time.
@@ -57,7 +57,7 @@ Tasks:
 Acceptance:
 
 - Hero is readable at 360px, 768px, 1440px.
-- Hero video and poster share a defined focal point.
+- Three.js hero and WebP fallback share a defined focal point.
 - No horizontal overflow.
 - The design is recognizably original.
 - Preloader does not block repeat visits or reduced-motion users.

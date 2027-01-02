@@ -25,6 +25,7 @@ Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 | Audit | [`audit/current_state.md`](audit/current_state.md) | Audit of the current `dev` snapshot. |
 | Design | [`design/design_system.md`](design/design_system.md) | Brand, color, typography, layout, imagery, glass, motion, and responsive rules. |
 | Dependencies | [`dependencies/dependency_rules.md`](dependencies/dependency_rules.md) | Allowed, approved, discouraged, and removable dependencies. |
+| Features | [`features/homepage.md`](features/homepage.md) | Opening screen, single-viewport menu, panels, and Three.js hero behavior. |
 | Features | [`features/blog.md`](features/blog.md) | Blog content and route behavior. |
 | Features | [`features/guestbook.md`](features/guestbook.md) | Guestbook behavior, validation, persistence, owner controls, and UI. |
 | Features | [`features/resume.md`](features/resume.md) | Resume route and fallback behavior. |
@@ -58,10 +59,8 @@ Resolve the conflict and update the stale document in the same change.
 
 ## Important Correction
 
-The old file name `architecture/refractor_mapping.md` was a typo. The canonical path is now:
+The old file name `architecture/refractor_mapping.md` was a typo and has been removed. The canonical path is now:
 
 ```text
 docs/architecture/refactor_mapping.md
 ```
-
-Delete the old file after the replacement is committed.
