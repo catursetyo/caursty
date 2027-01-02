@@ -17,18 +17,22 @@ const parent = { id: '1', author_id: 'visitor', author_name: 'Sam', body: 'Hi', 
   parent_id: null, approved: true, owner_liked: true, author_role: 'visitor' };
 const reply = { ...parent, id: '2', author_id: 'abc', parent_id: '1', author_role: 'owner', owner_liked: false };
 const vote = { entry_id: '1', user_id: 'abc', active: true, created_at, updated_at: created_at };
-const snapshot = { entries: [parent, reply, { ...parent, id: '3', approved: false }], owner_id: 'abc',
-  likes: [vote, { ...vote, user_id: 'inactive', active: false }] };
-
-test('import is atomic and preserves private rows, replies, historical likes and owner controls', async () => {
+test('migrated rows preserve historical likes, sessions and owner controls', async () => {
   const t = setup();
-  await expect(t.mutation(api.importSnapshot, { ...snapshot, likes: [vote, vote] })).rejects.toThrow('Invalid like');
-  expect((await read(t)).rows).toHaveLength(0);
-  expect(await t.mutation(api.importSnapshot, snapshot)).toEqual({ entries: 3, replies: 1, likes: 2, active: 1 });
-  await expect(t.mutation(api.importSnapshot, snapshot)).rejects.toThrow('not empty');
+  await t.run(async ({ db }) => {
+    await db.insert('entries', { ...parent, author_id: 'legacy:visitor' });
+    await db.insert('entries', { ...reply, author_id: 'owner' });
+    await db.insert('entries', { ...parent, id: '3', approved: false, author_id: 'legacy:visitor' });
+    await db.insert('likes', { ...vote, user_id: 'owner' });
+    await db.insert('likes', { ...vote, user_id: 'legacy:visitor', active: false });
+    await db.insert('sessions', { digest: 'existing', user: 'legacy:visitor', expires: Date.now() + 60000 });
+  });
+  expect((await read(t, 'existing')).rows).toHaveLength(3);
+  await write(t, 'existing', 'like', '1');
+  expect((await read(t, 'existing')).rows.find(r => r.id === '1')).toMatchObject({ liked_by_me: true, like_count: 2 });
   const { rows } = await read(t);
   expect(rows).toHaveLength(2);
-  expect(rows.find(r => r.id === '1')).toMatchObject({ like_count: 1, created_at, owner_liked: true });
+  expect(rows.find(r => r.id === '1')).toMatchObject({ like_count: 2, created_at, owner_liked: true });
   expect(rows[0]).not.toHaveProperty('author_id');
   expect(await t.mutation(api.sendLink, { digest: 'link' })).toBe(true);
   expect(await t.mutation(api.sendLink, { digest: 'spam' })).toBe(false);
@@ -72,7 +76,7 @@ test('public HTTP reads need no session and clients cannot forge owner or bypass
     expect(await (await call({ op: 'read' })).json()).toEqual({ hasSession: false, isOwner: false, rows: [] });
     expect((await call({ op: 'visitor', visitor: 'owner' })).status).toBe(403);
     expect((await call({ op: 'verify', link: 'fake' })).status).toBe(403);
-    expect((await call({ op: 'importSnapshot' })).status).toBe(400);
+    expect((await call({ op: 'restore', token: 'old' })).status).toBe(400);
     expect((await call({ op: 'message', body: 'test' })).ok).toBe(false);
   } finally {
     if (old === undefined) delete process.env.SITE_ORIGINS;
@@ -113,36 +117,6 @@ test('Turnstile hostname, fixed mailbox, session issuance and single-use email l
     const owner = await (await call({ op: 'verify', link })).json();
     expect((await (await call({ op: 'access' }, owner.key)).json()).isOwner).toBe(true);
     expect((await call({ op: 'verify', link })).status).toBe(403);
-  } finally {
-    globalThis.fetch = original;
-    for (const [key, value] of Object.entries(saved)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  }
-});
-
-test('legacy restoration requires a verified anonymous identity present in the snapshot', async () => {
-  const t = setup();
-  await t.mutation(api.importSnapshot, snapshot);
-  const original = globalThis.fetch;
-  const env = { SITE_ORIGINS: 'https://caursty.space', LEGACY_SUPABASE_REF: 'a'.repeat(20), LEGACY_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
-  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
-  Object.assign(process.env, env);
-  const restore = token => t.fetch('/guestbook', {
-    method: 'POST', headers: { Origin: env.SITE_ORIGINS, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ op: 'restore', token, user_id: 'abc' }),
-  });
-  globalThis.fetch = async (url, opts) => {
-    expect(url).toBe('https://' + env.LEGACY_SUPABASE_REF + '.supabase.co/auth/v1/user');
-    const id = opts.headers.Authorization.slice(7);
-    return Response.json({ id, is_anonymous: id !== 'abc' });
-  };
-  try {
-    expect((await restore('abc')).status).toBe(403);
-    expect(await (await restore('unknown')).json()).toEqual({});
-    expect((await (await restore('inactive')).json()).key).toHaveLength(72);
-    expect((await t.run(ctx => ctx.db.query('sessions').unique())).user).toBe('legacy:inactive');
   } finally {
     globalThis.fetch = original;
     for (const [key, value] of Object.entries(saved)) {

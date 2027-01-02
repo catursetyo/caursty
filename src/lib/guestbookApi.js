@@ -42,29 +42,6 @@ async function request(op, data = {}, key = session()) {
   return result;
 }
 
-// Refresh tokens stay between the browser and the original Supabase project.
-async function restoreVisitor({ ref, apikey }) {
-  if (!/^[a-z0-9]{20}$/.test(ref)) return;
-  const storage = `sb-${ref}-auth-token`;
-  let old = JSON.parse(localStorage.getItem(storage));
-  if (!old?.user?.is_anonymous || !old.access_token) return;
-  if (old.expires_at * 1000 < Date.now() + 30000) {
-    if (!old.refresh_token) return;
-    const response = await fetch(`https://${ref}.supabase.co/auth/v1/token?grant_type=refresh_token`, {
-      method: 'POST', headers: { apikey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: old.refresh_token }),
-      redirect: 'error', signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) return;
-    old = await response.json();
-    if (!old.user?.is_anonymous || !old.access_token) return;
-    localStorage.setItem(storage, JSON.stringify(old));
-  }
-  const { key } = await request('restore', { token: old.access_token }, '');
-  if (key && !session()) remember(key);
-}
-
-let restoring;
 export async function fetchGuestbook() {
   const key = session();
   let result;
@@ -74,15 +51,6 @@ export async function fetchGuestbook() {
     if (!key) throw error;
     result = await request('read', {}, '');
     result.accessFailed = true;
-  }
-  if (result.legacy && !result.accessFailed) {
-    restoring ??= restoreVisitor(result.legacy).finally(() => { restoring = undefined; });
-    try {
-      await restoring;
-      if (session()) result = await request('read');
-    } catch {
-      result.accessFailed = true;
-    }
   }
   return { messages: nestEntries(result.rows), accessFailed: !!result.accessFailed,
     isOwner: result.isOwner, hasSession: result.hasSession };

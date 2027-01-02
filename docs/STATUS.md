@@ -8,8 +8,7 @@ This file describes what exists now. It is not a wish list.
 
 ## Done
 
-- Convex HTTP actions and private guestbook functions support atomic legacy snapshot import, server-side Turnstile, visitor sessions and one-time owner email links. Production cutover requires operator access.
-- Optional restoration of legacy anonymous identities is limited to verified users with matching imported entries or likes. Disable the legacy environment settings after the transition.
+- Convex HTTP actions and private guestbook functions provide server-side Turnstile, visitor sessions and one-time owner email links. The owner reports the production migration and guestbook feature checks completed.
 
 - An unused Turnstile configuration re-export was removed.
 
@@ -71,8 +70,7 @@ This file describes what exists now. It is not a wish list.
 ### Guestbook
 
 - Missing Convex configuration enables a local development preview only. Production shows the unavailable state.
-- Production still needs a verified transfer from the legacy Supabase database before the frontend switches.
-- Tested visitor and owner actions against local Convex. Live CAPTCHA, email delivery, production import and cloud writes remain unverified.
+- Production migration, login and guestbook features were confirmed by the owner. Deployments of subsequent backend changes require a separate Convex deploy.
 
 ## Next Work
 
