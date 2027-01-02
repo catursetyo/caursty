@@ -79,7 +79,7 @@ After resolving a conflict, update the stale document in the same change.
 - Keep Vite, React, Tailwind CSS, Framer Motion, Lenis, Lucide React, and Space Grotesk.
 - React Router is approved for the routing refactor.
 - Do not migrate to Next.js for this redesign.
-- Do not add a UI kit, GSAP, Three.js, a CMS, an account system, or a full admin panel in V1.
+- Do not add a UI kit, GSAP, a CMS, an account system, or a full admin panel in V1. Three.js is approved only for the 3D hero background.
 - Do not place secrets in frontend environment variables.
 - Do not ship guestbook messages, replies, or likes as browser-only state.
 - External services must fail without breaking the main portfolio.

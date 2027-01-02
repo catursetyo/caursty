@@ -4,7 +4,6 @@ import Wordmark from '../components/ui/Wordmark';
 import { credits } from '../data/credits';
 import { sections } from '../data/sections';
 import { socials } from '../data/socials';
-import { listenToPointer } from '../lib/landingMotion';
 import { getSiteViews } from '../lib/viewCounter';
 import { PostList } from './Blog';
 import { SocialLinks } from './Contact';
@@ -108,9 +107,46 @@ function currentSection() {
 function HomeHero({ active, entered, onEnter, views }) {
   const firstLink = useRef(null);
   const hero = useRef(null);
+  const canvas = useRef(null);
+  const animation = useRef(null);
+  const [motion, setMotion] = useState(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!active) return listenToPointer(hero.current);
+    const preference = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const update = () => setMotion(preference.matches);
+    update();
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
+
+  const showWall = motion && !failed;
+  useEffect(() => {
+    if (!showWall) return;
+    const surface = canvas.current;
+    const opening = hero.current.dataset.entered === 'false';
+    let cancelled = false;
+
+    async function start() {
+      const context = surface.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+      if (!context) throw new Error('WebGL2 unavailable');
+      const { animatePages } = await import('../lib/landingMotion');
+      if (!cancelled) animation.current = animatePages(hero.current, context, opening);
+    }
+
+    const fallback = () => { if (!cancelled) setFailed(true); };
+    surface.addEventListener('webglcontextlost', fallback);
+    start().catch(fallback);
+    return () => {
+      cancelled = true;
+      surface.removeEventListener('webglcontextlost', fallback);
+      animation.current?.dispose();
+      animation.current = null;
+    };
+  }, [showWall]);
+
+  useEffect(() => {
+    animation.current?.setPaused(Boolean(active));
   }, [active]);
 
   function enter() {
@@ -141,12 +177,14 @@ function HomeHero({ active, entered, onEnter, views }) {
       }}
     >
       {sections.map(({ id }) => <span key={id} id={id} className="absolute top-0" aria-hidden="true" />)}
-      <div className="home-backdrop" aria-hidden="true" />
+      <div className="home-backdrop" aria-hidden="true" data-fallback={motion === false || failed}>
+        {showWall && <canvas ref={canvas} />}
+      </div>
       <p className="home-location">surabaya, indonesia <span>UTC +7</span></p>
       <div className="home-stage">
         <div className="home-identity">
           <h1 id="home-title">
-            <Wordmark paused={Boolean(active)} />
+            <Wordmark flowing={motion && !active} />
           </h1>
           <div className="home-signature">
             <div className="home-divider">
