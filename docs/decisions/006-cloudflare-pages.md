@@ -13,7 +13,7 @@ Use Cloudflare Pages. Run `bun install --frozen-lockfile && bun run build`, with
 ## Consequences
 
 - Deployment configuration lives in Cloudflare rather than a repository workflow.
-- `caursty.dev` and `www.caursty.dev` are managed through Cloudflare DNS.
+- `caursty.space` and `www.caursty.space` are managed through Cloudflare DNS.
 - No host-specific fallback file or deployment dependency is required in the repository.
 - Automated-crawler filtering and Turnstile widgets are configured in the Cloudflare dashboard; their server-side secrets never enter the Vite build.
 

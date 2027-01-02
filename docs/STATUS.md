@@ -45,7 +45,7 @@ This file describes what exists now. It is not a wish list.
 - Basic title, description, theme color, and Open Graph metadata are configured.
 - The browser title is `caursty`.
 - Unknown application paths render a dedicated NotFound page, and Cloudflare Pages provides the production SPA fallback.
-- Cloudflare Pages builds `main`, publishes `dist/`, and serves `caursty.dev` and `www.caursty.dev`.
+- Cloudflare Pages builds `main`, publishes `dist/`, and serves `caursty.space` and `www.caursty.space` with SSL.
 - The resume fallback is visitor-facing rather than developer-facing.
 - `PRODUCT.md` captures the brand register and strategic constraints.
 
