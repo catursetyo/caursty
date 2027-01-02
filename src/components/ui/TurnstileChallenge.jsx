@@ -7,7 +7,12 @@ let turnstileLoader;
 export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
+  const onVerifyRef = useRef(onVerify);
   const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    onVerifyRef.current = onVerify;
+  }, [onVerify]);
 
   useEffect(() => {
     if (!turnstileSiteKey) return undefined;
@@ -23,11 +28,11 @@ export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
           size: 'flexible',
           callback: (token) => {
             setLoadError(false);
-            onVerify(token);
+            onVerifyRef.current(token);
           },
-          'expired-callback': () => onVerify(''),
+          'expired-callback': () => onVerifyRef.current(''),
           'error-callback': () => {
-            onVerify('');
+            onVerifyRef.current('');
             if (active) setLoadError(true);
           },
         });
@@ -43,7 +48,7 @@ export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
         widgetIdRef.current = null;
       }
     };
-  }, [onVerify, resetKey]);
+  }, [resetKey]);
 
   if (!isTurnstileConfigured) {
     return <p className="guestbook-state">Spam protection is not configured. Signing in is currently unavailable.</p>;

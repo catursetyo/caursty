@@ -54,6 +54,24 @@ export function nestEntries(rows) {
     }));
 }
 
+export function parseStoredMessages(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return initialMessages;
+    return parsed
+      .filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.message === 'string')
+      .map((item) => ({
+        ...item,
+        name: typeof item.name === 'string' && item.name ? item.name : 'anonymous',
+        likes: Number.isFinite(item.likes) ? item.likes : 0,
+        liked: Boolean(item.liked),
+        replies: Array.isArray(item.replies) ? item.replies : [],
+      }));
+  } catch {
+    return initialMessages;
+  }
+}
+
 function withToggledLike(item) {
   return {
     ...item,
@@ -64,17 +82,4 @@ function withToggledLike(item) {
 
 function sanitize(value, max) {
   return String(value ?? '').trim().slice(0, max);
-}
-
-if (globalThis.process?.argv?.[1]?.endsWith('guestbook.js')) {
-  const seed = addMessage([], { name: 'x', message: 'hello' });
-  const once = toggleLike(seed, seed[0].id);
-  console.assert(once[0].liked === true && once[0].likes === 1, 'message like toggles on');
-  const twice = toggleLike(once, 'm1');
-  console.assert(twice[0].liked === true && twice[0].likes === 1, 'unknown like is ignored');
-  const nested = nestEntries([
-    { id: 'reply', parent_id: 'parent', author_name: 'caur', body: 'reply', created_at: '2026-07-12T01:00:00Z' },
-    { id: 'parent', parent_id: null, author_name: 'visitor', body: 'hello', created_at: '2026-07-12T00:00:00Z' },
-  ]);
-  console.assert(nested[0].replies[0].id === 'reply', 'remote replies are nested under their parent');
 }

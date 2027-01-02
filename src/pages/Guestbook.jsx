@@ -9,7 +9,7 @@ import {
   submitOwnerReply,
   toggleRemoteLike,
 } from '../lib/guestbookApi';
-import { addMessage, initialMessages, toggleLike } from '../lib/guestbook';
+import { addMessage, parseStoredMessages, toggleLike } from '../lib/guestbook';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 const STORAGE_KEY = 'caur_guestbook';
@@ -22,14 +22,15 @@ export default function Guestbook({ embedded = false }) {
   const [messages, setMessages] = useState(() => (localPreview ? readMessages() : []));
   const [form, setForm] = useState({ name: '', message: '' });
   const [replyTo, setReplyTo] = useState(null);
-  const [reply, setReply] = useState('');
+  const [replyDrafts, setReplyDrafts] = useState({});
+  const [pendingLikeId, setPendingLikeId] = useState(null);
   const [status, setStatus] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [hasSession, setHasSession] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
-  const [nearby, setNearby] = useState(() => !embedded || !('IntersectionObserver' in window));
+  const [nearby, setNearby] = useState(() => !embedded || typeof window === 'undefined' || !('IntersectionObserver' in window));
   const [loading, setLoading] = useState(remote);
   const [unavailable, setUnavailable] = useState(!remote && !localPreview);
   const [busyId, setBusyId] = useState('');
@@ -96,6 +97,7 @@ export default function Guestbook({ embedded = false }) {
       return;
     }
 
+    const usedCaptcha = remote && !hasSession && Boolean(captchaToken);
     setBusyId('message');
     setStatus('');
 
@@ -103,7 +105,6 @@ export default function Guestbook({ embedded = false }) {
       if (remote) {
         await submitGuestbookMessage(form, captchaToken);
         await reloadRemote();
-        resetCaptcha();
         setStatus('Message published.');
       } else {
         setMessages((items) => addMessage(items, form));
@@ -114,6 +115,22 @@ export default function Guestbook({ embedded = false }) {
     } catch (error) {
       setStatus(getGuestbookError(error, 'Message could not be submitted. Please retry.'));
     } finally {
+      if (usedCaptcha) resetCaptcha();
+      setBusyId('');
+    }
+  }
+
+  async function submitLike(entryId, token) {
+    const usedCaptcha = remote && !hasSession && Boolean(token);
+    setBusyId(`like:${entryId}`);
+    setStatus('');
+    try {
+      await toggleRemoteLike(entryId, token);
+      await reloadRemote();
+    } catch {
+      setStatus('Like could not be updated. Please retry.');
+    } finally {
+      if (usedCaptcha) resetCaptcha();
       setBusyId('');
     }
   }
@@ -125,31 +142,35 @@ export default function Guestbook({ embedded = false }) {
     }
 
     if (!hasSession && !captchaToken) {
-      setComposerOpen(true);
-      setStatus('Complete the spam verification in the message form, then try liking again.');
+      const next = pendingLikeId === entryId ? null : entryId;
+      setPendingLikeId(next);
+      setStatus(next ? 'Complete the spam verification to like this message.' : '');
       return;
     }
 
-    setBusyId(`like:${entryId}`);
-    try {
-      await toggleRemoteLike(entryId, captchaToken);
-      await reloadRemote();
-      resetCaptcha();
-    } catch {
-      setStatus('Like could not be updated. Please retry.');
-    } finally {
-      setBusyId('');
-    }
+    await submitLike(entryId, captchaToken);
+  }
+
+  function handleLikeVerify(token) {
+    if (!token || !pendingLikeId || busyId) return;
+    const targetId = pendingLikeId;
+    setPendingLikeId(null);
+    submitLike(targetId, token);
   }
 
   async function handleReplySubmit(event, entryId) {
     event.preventDefault();
+    const draft = replyDrafts[entryId] ?? '';
     setBusyId(`reply:${entryId}`);
     setStatus('');
 
     try {
-      await submitOwnerReply(entryId, reply);
-      setReply('');
+      await submitOwnerReply(entryId, draft);
+      setReplyDrafts((drafts) => {
+        const next = { ...drafts };
+        delete next[entryId];
+        return next;
+      });
       setReplyTo(null);
       await reloadRemote();
       setStatus('Reply published.');
@@ -218,6 +239,16 @@ export default function Guestbook({ embedded = false }) {
               />
               <p className="guestbook-message">{message.message}</p>
               {message.ownerLiked && <p className="guestbook-owner-like">♥ liked by caur</p>}
+              {remote && !hasSession && pendingLikeId === message.id && (
+                <LikeVerification
+                  onVerify={handleLikeVerify}
+                  resetKey={captchaReset}
+                  onCancel={() => {
+                    setPendingLikeId(null);
+                    setStatus('');
+                  }}
+                />
+              )}
 
               {message.replies.length > 0 && (
                 <div className="guestbook-replies">
@@ -230,6 +261,16 @@ export default function Guestbook({ embedded = false }) {
                       />
                       <p className="guestbook-message">{item.message}</p>
                       {item.ownerLiked && <p className="guestbook-owner-like">♥ liked by caur</p>}
+                      {remote && !hasSession && pendingLikeId === item.id && (
+                        <LikeVerification
+                          onVerify={handleLikeVerify}
+                          resetKey={captchaReset}
+                          onCancel={() => {
+                            setPendingLikeId(null);
+                            setStatus('');
+                          }}
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -250,7 +291,14 @@ export default function Guestbook({ embedded = false }) {
                 <form className="guestbook-form guestbook-reply-form" onSubmit={(event) => handleReplySubmit(event, message.id)}>
                   <label className="field">
                     <span>Reply as caur</span>
-                    <textarea value={reply} maxLength="220" required onChange={(event) => setReply(event.target.value)} />
+                    <textarea
+                      value={replyDrafts[message.id] ?? ''}
+                      maxLength="220"
+                      required
+                      onChange={(event) =>
+                        setReplyDrafts((drafts) => ({ ...drafts, [message.id]: event.target.value }))
+                      }
+                    />
                   </label>
                   <button className="command-button" type="submit" disabled={busyId === `reply:${message.id}`}>
                     send reply <Send aria-hidden="true" />
@@ -269,7 +317,10 @@ export default function Guestbook({ embedded = false }) {
             type="button"
             aria-expanded={composerOpen}
             aria-controls="guestbook-message-form"
-            onClick={() => setComposerOpen((open) => !open)}
+            onClick={() => {
+              setPendingLikeId(null);
+              setComposerOpen((open) => !open);
+            }}
           >
             {composerOpen ? 'close message form' : 'leave a message'}
             <ChevronDown aria-hidden="true" />
@@ -285,7 +336,7 @@ export default function Guestbook({ embedded = false }) {
                 <span>Message</span>
                 <textarea value={form.message} maxLength="280" required onChange={(event) => setForm({ ...form, message: event.target.value })} />
               </label>
-              {remote && !hasSession && <TurnstileChallenge onVerify={setCaptchaToken} resetKey={captchaReset} />}
+              {remote && !hasSession && !pendingLikeId && <TurnstileChallenge onVerify={setCaptchaToken} resetKey={captchaReset} />}
               <button className="command-button" type="submit" disabled={busyId === 'message' || (remote && !hasSession && !captchaToken)}>
                 send message <Send aria-hidden="true" />
               </button>
@@ -296,6 +347,17 @@ export default function Guestbook({ embedded = false }) {
 
       <p className="form-status" aria-live="polite">{status}</p>
     </section>
+  );
+}
+
+function LikeVerification({ onVerify, resetKey, onCancel }) {
+  return (
+    <div className="guestbook-verify">
+      <TurnstileChallenge onVerify={onVerify} resetKey={resetKey} />
+      <button className="guestbook-text-button soft-link" type="button" onClick={onCancel}>
+        cancel
+      </button>
+    </div>
   );
 }
 
@@ -333,8 +395,8 @@ function getGuestbookError(error, fallback) {
 
 function readMessages() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || initialMessages;
+    return parseStoredMessages(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return initialMessages;
+    return parseStoredMessages(null);
   }
 }
