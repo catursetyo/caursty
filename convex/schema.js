@@ -15,7 +15,7 @@ export const like = v.object({
 export default defineSchema({
   entries: defineTable(entry).index('byId', ['id']).index('children', ['parent_id'])
     .index('byAuthor', ['author_id', 'parent_id', 'created_at']),
-  likes: defineTable(like).index('byEntry', ['entry_id', 'user_id']),
+  likes: defineTable(like).index('byVoter', ['user_id']).index('byEntry', ['entry_id', 'user_id']),
   sessions: defineTable({ digest: v.string(), user: v.string(), expires: v.number() })
     .index('token', ['digest']).index('expiry', ['expires']),
   login: defineTable({ digest: v.string(), sent: v.number() }),

@@ -121,3 +121,33 @@ test('Turnstile hostname, fixed mailbox, session issuance and single-use email l
     }
   }
 });
+
+test('legacy restoration requires a verified anonymous identity present in the snapshot', async () => {
+  const t = setup();
+  await t.mutation(api.importSnapshot, snapshot);
+  const original = globalThis.fetch;
+  const env = { SITE_ORIGINS: 'https://caursty.space', LEGACY_SUPABASE_REF: 'a'.repeat(20), LEGACY_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  const restore = token => t.fetch('/guestbook', {
+    method: 'POST', headers: { Origin: env.SITE_ORIGINS, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ op: 'restore', token, user_id: 'abc' }),
+  });
+  globalThis.fetch = async (url, opts) => {
+    expect(url).toBe('https://' + env.LEGACY_SUPABASE_REF + '.supabase.co/auth/v1/user');
+    const id = opts.headers.Authorization.slice(7);
+    return Response.json({ id, is_anonymous: id !== 'abc' });
+  };
+  try {
+    expect((await restore('abc')).status).toBe(403);
+    expect(await (await restore('unknown')).json()).toEqual({});
+    expect((await (await restore('inactive')).json()).key).toHaveLength(72);
+    expect((await t.run(ctx => ctx.db.query('sessions').unique())).user).toBe('legacy:inactive');
+  } finally {
+    globalThis.fetch = original;
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});

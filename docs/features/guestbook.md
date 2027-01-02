@@ -25,6 +25,8 @@ Public reads return only approved messages. With a session, authors also see the
 
 The embedded guestbook loads near the viewport. Visitor sessions start after Turnstile verification on the first write. Existing sessions are reused.
 
+During the optional transition, an existing anonymous session can reclaim a migrated author or voter identity after server verification against the original project. Refresh tokens go only to Supabase. This path cannot grant owner privileges. Without proof the visitor starts a new session and prior votes remain counted.
+
 ## Message Rules
 
 - Name: required, 2–40 characters.

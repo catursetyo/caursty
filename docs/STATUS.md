@@ -9,6 +9,7 @@ This file describes what exists now. It is not a wish list.
 ## Done
 
 - Convex HTTP actions and private guestbook functions support atomic legacy snapshot import, server-side Turnstile, visitor sessions and one-time owner email links. Production cutover requires operator access.
+- Optional restoration of legacy anonymous identities is limited to verified users with matching imported entries or likes. Disable the legacy environment settings after the transition.
 
 - An unused Turnstile configuration re-export was removed.
 

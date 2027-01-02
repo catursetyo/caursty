@@ -51,6 +51,11 @@ export const start = mutation({
       if (!row || !link || row.digest !== link || Date.now() - row.sent >= 600000) return false;
       await db.patch(row._id, { digest: '' });
     } else if (!visitor || visitor === owner) return false;
+    if (visitor?.startsWith('legacy:')) {
+      const authored = await db.query('entries').withIndex('byAuthor', q => q.eq('author_id', visitor)).first();
+      const voted = await db.query('likes').withIndex('byVoter', q => q.eq('user_id', visitor)).first();
+      if (!authored && !voted) return false;
+    }
     for (const old of await db.query('sessions').withIndex('expiry', q => q.lt('expires', Date.now())).take(20)) {
       await db.delete(old._id);
     }
