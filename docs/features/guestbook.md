@@ -119,22 +119,14 @@ The owner email currently lives in the migration as a deliberate single-owner ru
 
 ## Supabase Setup
 
-1. Create a Supabase project and apply every file in `supabase/migrations/` in filename order, including `202611130001_guestbook_public_read.sql`.
-2. Enable anonymous sign-ins and create a Cloudflare Turnstile widget for `caursty.space` and `www.caursty.space`.
-3. Put the Turnstile **secret key** only in Supabase Dashboard → Authentication → Bot and Abuse Protection → CAPTCHA. Enable CAPTCHA protection.
-4. Put the Turnstile **site key** in `VITE_TURNSTILE_SITE_KEY` and configure `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` from `.env.example`.
-5. Create the owner Auth user for `catursetyo26@gmail.com` before requesting a magic link.
-6. Add the deployed `/owner/login` URL to the allowed Auth redirect URLs.
-7. Apply the SQL migration before deploying the frontend that uses anonymous public reads.
-
-The Supabase publishable key and Turnstile site key are browser-safe. Never expose a Turnstile secret, Supabase secret key, or service-role key in a `VITE_*` variable. Tokens expire and are reset after auth attempts.
+Follow the [Supabase and Cloudflare checklist](../konfigurasi.md) to check existing migrations, configure Auth and Turnstile, deploy Pages and verify guestbook permissions. Review pending messages before applying the immediate-publication migration.
 
 ## Cloudflare Traffic Protection
 
-Create a WAF custom rule in Cloudflare Dashboard → Security → Security rules → Create rule → Custom rules:
+Optionally create a [WAF custom rule](https://developers.cloudflare.com/waf/custom-rules/create-dashboard/) in Cloudflare Dashboard → Security → Security rules → Create rule → Custom rules:
 
 - Name: `Block non-search crawlers for caursty`.
-- Action: `Block`.
+- Action: Review Security Events before enforcing `Block`. This broad rule also affects verified monitoring and accessibility tools. Check the [category list](https://developers.cloudflare.com/bots/concepts/bot/verified-bots/) and exempt any services you rely on.
 - Expression:
 
 ```text

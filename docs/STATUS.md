@@ -56,7 +56,7 @@ This file describes what exists now. It is not a wish list.
 ## In Progress
 
 - Real project case-study content (`src/data/projects.js` and screenshots).
-- Applying the latest public-read migration and configuring Supabase Turnstile plus the Cloudflare crawler rule in production.
+- Confirming production write access, owner login, Turnstile and optional Cloudflare crawler protection using the [deployment checklist](konfigurasi.md).
 - Social-preview artwork.
 
 ## Known Problems
@@ -69,15 +69,15 @@ This file describes what exists now. It is not a wish list.
 ### Guestbook
 
 - No local `.env` is configured, so `localStorage` is available only during Vite development; production renders an unavailable state when Supabase is missing.
-- The new public-read migration, Turnstile keys, and Cloudflare crawler rule still need to be applied and verified against remote services; repository changes alone do not activate them.
-- CAPTCHA and provider-level Auth rate limits still need production configuration in Supabase.
+- The deployed public guestbook RPC returned HTTP 200 in a fresh browser. Verify the migration history before applying any SQL to the existing database.
+- Remote writes, CAPTCHA, owner email delivery and provider-level Auth rate limits remain unverified.
 
 ## Next Work
 
 1. Add real project case studies and screenshots to `src/data/projects.js`.
 2. Verify direct route loads on the Cloudflare Pages deployment.
 3. Add dedicated social-preview artwork.
-4. Apply the guestbook migration and configure Supabase Auth, redirect URLs, and production CAPTCHA.
+4. Verify Supabase Auth, redirect URLs, and production CAPTCHA against the active project.
 5. Run final accessibility, performance, and cross-browser audits.
 
 ## Blocked Decisions
