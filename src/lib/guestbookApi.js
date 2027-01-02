@@ -1,9 +1,10 @@
-import { isSupabaseConfigured, supabase } from './supabase';
+import { getSupabase, isSupabaseConfigured } from './supabase';
 import { nestEntries } from './guestbook';
 
 export { isSupabaseConfigured };
 
 export async function fetchGuestbook() {
+  const supabase = await getSupabase();
   if (!supabase) throw new Error('Guestbook backend is unavailable.');
 
   const [{ data: rows, error }, owner] = await Promise.all([
@@ -20,7 +21,7 @@ export async function fetchGuestbook() {
 }
 
 export async function submitGuestbookMessage(entry, captchaToken) {
-  await ensureGuestbookSession(captchaToken);
+  const supabase = await ensureGuestbookClient(captchaToken);
   const { error } = await supabase.rpc('submit_guestbook_message', {
     p_author_name: entry.name,
     p_body: entry.message,
@@ -29,6 +30,8 @@ export async function submitGuestbookMessage(entry, captchaToken) {
 }
 
 export async function submitOwnerReply(entryId, body) {
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('Guestbook backend is unavailable.');
   const { error } = await supabase.rpc('reply_to_guestbook', {
     p_body: body,
     p_parent_id: entryId,
@@ -37,12 +40,14 @@ export async function submitOwnerReply(entryId, body) {
 }
 
 export async function toggleRemoteLike(entryId, captchaToken) {
-  await ensureGuestbookSession(captchaToken);
+  const supabase = await ensureGuestbookClient(captchaToken);
   const { error } = await supabase.rpc('toggle_guestbook_like', { p_entry_id: entryId });
   if (error) throw error;
 }
 
 export async function moderateGuestbookEntry(entryId, action) {
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('Guestbook backend is unavailable.');
   const { error } = await supabase.rpc('moderate_guestbook_entry', {
     p_action: action,
     p_entry_id: entryId,
@@ -51,6 +56,7 @@ export async function moderateGuestbookEntry(entryId, action) {
 }
 
 export async function requestOwnerMagicLink(email, captchaToken) {
+  const supabase = await getSupabase();
   if (!supabase) throw new Error('Owner access is unavailable.');
   if (!captchaToken) throw captchaRequiredError();
 
@@ -66,6 +72,7 @@ export async function requestOwnerMagicLink(email, captchaToken) {
 }
 
 export async function getOwnerAccess() {
+  const supabase = await getSupabase();
   if (!supabase) return { isOwner: false, session: null };
 
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
@@ -79,30 +86,41 @@ export async function getOwnerAccess() {
 }
 
 export async function signOutOwner() {
+  const supabase = await getSupabase();
   if (!supabase) return;
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
 }
 
 export function onOwnerAuthChange(callback) {
-  if (!supabase) return () => {};
-  const { data } = supabase.auth.onAuthStateChange(() => callback());
-  return () => data.subscription.unsubscribe();
+  if (!isSupabaseConfigured) return () => {};
+  let active = true;
+  let unsubscribe;
+  getSupabase().then((supabase) => {
+    if (!active || !supabase) return;
+    const { data } = supabase.auth.onAuthStateChange(() => callback());
+    unsubscribe = () => data.subscription.unsubscribe();
+  });
+  return () => {
+    active = false;
+    unsubscribe?.();
+  };
 }
 
-async function ensureGuestbookSession(captchaToken) {
+async function ensureGuestbookClient(captchaToken) {
+  const supabase = await getSupabase();
   if (!supabase) throw new Error('Guestbook backend is unavailable.');
 
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
-  if (data.session) return data.session;
+  if (data.session) return supabase;
   if (!captchaToken) throw captchaRequiredError();
 
-  const { data: anonymous, error: anonymousError } = await supabase.auth.signInAnonymously({
+  const { error: anonymousError } = await supabase.auth.signInAnonymously({
     options: { captchaToken },
   });
   if (anonymousError) throw anonymousError;
-  return anonymous.session;
+  return supabase;
 }
 
 function captchaRequiredError() {

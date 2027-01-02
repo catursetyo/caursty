@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wordmark from '../components/ui/Wordmark';
@@ -8,8 +8,9 @@ import { socials } from '../data/socials';
 import { getSiteViews } from '../lib/viewCounter';
 import { PostList } from './Blog';
 import { SocialLinks } from './Contact';
-import Guestbook from './Guestbook';
 import { ProjectPlaceholder } from './Projects';
+
+const Guestbook = lazy(() => import('./Guestbook'));
 
 const skills = [
   ['JavaScript', '/icons/js.svg'],
@@ -32,7 +33,7 @@ function About() {
   return (
     <>
       <div className="about-lockup">
-        <img src="/profile/profile.png" alt="Catur Setyo Ragil" width="100" height="100" loading="lazy" />
+        <img src="/profile/profile.webp" alt="Catur Setyo Ragil" width="80" height="80" loading="lazy" />
         <div>
           <p className="about-intro">hey, i'm</p>
           <p className="about-name">caur.</p>
@@ -237,6 +238,8 @@ export default function Home() {
   const [views, setViews] = useState(null);
   const active = sectionFromHash(location.hash);
   const [entered, setEntered] = useState(() => Boolean(active));
+  const [guestbookLoaded, setGuestbookLoaded] = useState(() => active === 'guestbook');
+  if (active === 'guestbook' && !guestbookLoaded) setGuestbookLoaded(true);
   const isEntered = entered || Boolean(active);
   const closeLink = useRef(null);
   const lastSection = useRef(null);
@@ -272,7 +275,11 @@ export default function Home() {
     experience: <Experience />,
     achievements: <p className="about-copy">No achievements published yet.</p>,
     blog: <PostList />,
-    guestbook: <Guestbook embedded />,
+    guestbook: guestbookLoaded ? (
+      <Suspense fallback={<p className="guestbook-state">Loading guestbook...</p>}>
+        <Guestbook embedded />
+      </Suspense>
+    ) : null,
     contact: <SocialLinks />,
     credits: <Credits />,
   };

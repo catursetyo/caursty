@@ -1,3 +1,4 @@
+import '@fontsource/barlow-condensed/latin-700.css';
 import { Home } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { sections } from '../../data/sections';
