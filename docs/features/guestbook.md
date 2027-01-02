@@ -25,7 +25,7 @@ Public reads return only approved messages. With a session, authors also see the
 
 The embedded guestbook loads near the viewport. Visitor sessions start after Turnstile verification on the first write. Existing sessions are reused.
 
-During the optional transition, an existing anonymous session can reclaim a migrated author or voter identity after server verification against the original project. Refresh tokens go only to Supabase. This path cannot grant owner privileges. Without proof the visitor starts a new session and prior votes remain counted.
+Previously migrated visitor identities and votes remain in Convex. Existing Convex sessions continue to use them. Visitors without a restored session receive a new identity, so they cannot remove an earlier vote tied to their old identity.
 
 ## Message Rules
 
@@ -117,11 +117,11 @@ Use `aria-live` for submission feedback.
 
 The private `/owner/login` route requests a one-time email link via Convex and Resend. Only the configured mailbox can receive it. After verification, the guestbook offers reply, delete and logout controls.
 
-The single owner address is fixed in `convex/http.js` and matched by the legacy export query. Links last ten minutes, with a one-minute request cooldown. Owner sessions last one day. Visitor sessions last one year. The browser stores an opaque bearer token, and Convex stores its digest.
+The single owner address is fixed in `convex/http.js`. Links last ten minutes, with a one-minute request cooldown. Owner sessions last one day. Visitor sessions last one year. The browser stores an opaque bearer token, and Convex stores its digest.
 
 ## Convex Setup
 
-Follow the [migration and deployment checklist](../konfigurasi.md) before switching production.
+Follow the [deployment checklist](../konfigurasi.md) when configuring a deployment.
 
 ## Cloudflare Traffic Protection
 

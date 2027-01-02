@@ -24,7 +24,7 @@ Important files:
 - `src/lib/guestbook.js`: guestbook transformations and localStorage validation helpers.
 - `src/lib/guestbookApi.js`: Convex HTTP and session boundary.
 - `convex/http.js`: HTTP action, Turnstile and Resend email verification.
-- `convex/guestbook.js`: internal access checks, database operations and migration importer.
+- `convex/guestbook.js`: internal access checks and database operations.
 - `src/lib/viewCounter.js`: external counter fetch helper.
 - `src/index.css`: tokens, section-scoped typography roles, and shared styles.
 

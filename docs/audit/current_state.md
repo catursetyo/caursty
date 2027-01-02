@@ -42,7 +42,7 @@ Reviewed date: 2027-01-02
 
 - Real project entries (`src/data/projects.js`), screenshots, and case-study copy are still pending owner material.
 - Blog (`src/data/posts.js`) and Achievements remain empty pending real verified entries.
-- Production snapshot import, owner mail and Turnstile still need verification.
+- The owner confirmed production import, owner login and guestbook features.
 
 ### Design & Verification
 

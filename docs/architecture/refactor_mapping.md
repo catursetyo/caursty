@@ -33,7 +33,7 @@ This is the canonical refactor map.
 | `src/data/socials.js` | Contact source data | Keep. |
 | `src/lib/guestbook.js` | Guestbook transformations | Pure row nesting, local preview helpers, and `parseStoredMessages` validation (covered by `guestbook.test.js`). |
 | `src/lib/guestbookApi.js` | Guestbook API | Fetch, anonymous sessions and owner links. |
-| `convex/` | Shared backend | Replaces the Supabase client and RPC layer. |
+| `convex/` | Shared backend | Convex HTTP actions and guestbook persistence. |
 | `src/lib/viewCounter.js` | Counter adapter | Provider-neutral Abacus helper with `parseViewCount` preserving valid zero values. |
 | `index.html` | Document metadata | Absolute `og:image`, Twitter card and favicon. Vite generates initial route tags and AppShell updates them on navigation. |
 | `.github/workflows/ci.yml` | Continuous integration | Runs `bun install --frozen-lockfile`, `bun test`, `bun run lint`, and `bun run build`. |

@@ -2,7 +2,7 @@
 
 Catur Setyo Ragil's personal portfolio, built with Vite and React and deployed on Cloudflare Pages.
 
-[Panduan migrasi ke Convex dan konfigurasi Cloudflare](docs/konfigurasi.md)
+[Panduan konfigurasi Convex dan Cloudflare](docs/konfigurasi.md)
 
 ## Development
 
@@ -19,7 +19,7 @@ VITE_CONVEX_SITE_URL
 VITE_TURNSTILE_SITE_KEY
 ```
 
-Keep Turnstile and Resend secrets in Convex. Use the HTTP Actions URL ending in `.convex.site`. Follow the migration checklist before switching the site. Deploy Convex functions separately from the Pages frontend.
+Keep Turnstile and Resend secrets in Convex. Use the HTTP Actions URL ending in `.convex.site`. Follow the deployment guide when configuring the site. Deploy Convex functions separately from the Pages frontend.
 
 ## Verification
 
