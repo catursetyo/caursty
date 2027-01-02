@@ -116,7 +116,7 @@ The owner email currently lives in the migration as a deliberate single-owner ru
 ## Supabase Setup
 
 1. Create a Supabase project and apply every file in `supabase/migrations/` in filename order, including `202611130001_guestbook_public_read.sql`.
-2. Enable anonymous sign-ins and create a Cloudflare Turnstile widget for `caursty.dev` and `www.caursty.dev`.
+2. Enable anonymous sign-ins and create a Cloudflare Turnstile widget for `caursty.space` and `www.caursty.space`.
 3. Put the Turnstile **secret key** only in Supabase Dashboard → Authentication → Bot and Abuse Protection → CAPTCHA. Enable CAPTCHA protection.
 4. Put the Turnstile **site key** in `VITE_TURNSTILE_SITE_KEY` and configure `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` from `.env.example`.
 5. Create the owner Auth user for `catursetyo26@gmail.com` before requesting a magic link.
@@ -134,7 +134,7 @@ Create a WAF custom rule in Cloudflare Dashboard → Security → Security rules
 - Expression:
 
 ```text
-(http.host in {"caursty.dev" "www.caursty.dev"} and cf.client.bot and not(cf.verified_bot_category in {"Search Engine Crawler" "Page Preview"}))
+(http.host in {"caursty.space" "www.caursty.space"} and cf.client.bot and not(cf.verified_bot_category in {"Search Engine Crawler" "Page Preview"}))
 ```
 
 This uses Cloudflare's verified-bot fields to allow search indexing and social previews while blocking other verified crawler categories. It does not match every unverified automated client. Enable the provider-managed automated-traffic or Bot Fight Mode protection under Security → Settings → Bot traffic when available, and review Security Events before adding stricter rules. Do not add a blanket `not cf.client.bot` block: normal human visitors are not verified bots.

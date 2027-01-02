@@ -1,13 +1,13 @@
 # View Counter
 
-Home displays total visits under the email. A visit is the first load of Home in a browser document on `caursty.dev`, `www.caursty.dev`, `caursty.space`, or `www.caursty.space`. A reload counts again. This is a public page counter, not a count of unique people or a historical traffic report.
+Home displays total visits under the email. A visit is the first load of Home in a browser document on `caursty.space` or `www.caursty.space`. A reload counts again. This is a public page counter, not a count of unique people or a historical traffic report.
 
 ## Endpoint
 
-[Abacus](https://v2.jasoncameron.dev/abacus/) stores the shared `caursty.dev/home` counter.
+[Abacus](https://v2.jasoncameron.dev/abacus/) stores the shared `caursty.space/home` counter. It was initialized from the previous counter when the domain changed.
 
-- Live domains call `https://abacus.jasoncameron.dev/hit/caursty.dev/home` to increment and read.
-- Local development, previews and other hosts call `https://abacus.jasoncameron.dev/get/caursty.dev/home` to read only.
+- Live domains call `https://abacus.jasoncameron.dev/hit/caursty.space/home` to increment and read.
+- Local development, previews and other hosts call `https://abacus.jasoncameron.dev/get/caursty.space/home` to read only.
 - Leave `VITE_ABACUS_URL` blank for these defaults. A public URL override replaces both endpoints on that build. Never include a secret.
 
 ## Behavior
