@@ -108,7 +108,7 @@ Conditional V1 features:
 - Admin dashboard.
 - Music integration.
 - Live Discord status.
-- Three-dimensional scenes.
+- Three-dimensional scenes outside the approved hero background.
 - Complex WebGL effects.
 - Full analytics dashboard.
 - Exact akryst.moe recreation.

@@ -1,15 +1,15 @@
-# ADR 007 — Static artwork and interactive homepage menu
+# ADR 007 — Hero artwork and interactive homepage menu
 
 Status: Accepted
 
 ## Context
 
-The owner approved a black lens flare background and serif wordmark for the opening screen and main menu.
+The opening screen and menu share a single viewport. On 2027-01-02 the owner approved The Fourth Wall in place of the black lens flare and pointer shake.
 
 ## Decision
 
-Use a local SVG background and inline vector lettering. Keep the identity, links and prompt in HTML. CSS transitions move one wordmark between states without a media download or loading gate.
+Render the layered paper wall in Three.js. Keep the wall and airborne pages in separate instanced meshes. Picking or entering the menu transfers sheets from the wall into flight with the same initial pose and variation. Generate the manuscript, blue lightning and digital fragments locally. Reserve the WebP for fallback. Keep the wordmark in inline SVG and the identity, links and prompt in HTML. CSS transitions move one wordmark between states without waiting for the renderer.
 
 ## Consequences
 
-Home uses one viewport with menu-driven panels. The browser interpolates SVG path coordinates for two waves in a shared coordinate system. This keeps edges sharp at menu size and runs independently of mouse-driven shake. The SVG remains the accessible fallback. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.
+Home uses one viewport with menu-driven panels. The browser interpolates SVG path coordinates for two waves in a shared coordinate system. This keeps edges sharp at menu size. The WebP stands alone when motion is reduced or WebGL2 is unavailable. Home no longer plays video. Unused video exports have been removed. The poster remains in the social metadata and on internal routes.

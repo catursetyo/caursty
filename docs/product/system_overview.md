@@ -9,7 +9,7 @@ Important files:
 - `src/App.jsx`: manual route shell and loading state.
 - `src/pages/Home.jsx`: homepage composition, opening screen and hash-driven section panels.
 - `src/data/sections.js`: shared menu order.
-- `src/lib/landingMotion.js`: damped mouse response.
+- `src/lib/landingMotion.js` runs the Three.js hero, pointer gestures and flight animation. `src/lib/paperWall.js` manages paper instances and shaders. `src/lib/digitalLight.js` creates lightning and shards.
 - `src/pages/Projects.jsx`: temporary project archive notice.
 - `src/pages/Blog.jsx`: blog index scaffold.
 - `src/pages/BlogPost.jsx`: blog detail scaffold.

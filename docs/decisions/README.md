@@ -19,7 +19,7 @@ Decision records capture choices that should not be repeatedly reopened without 
 | [`004`](004-view-counter.md) | Keep view counter provider-neutral and optional. | Accepted |
 | [`005`](005-video-hero.md) | Use optimized video sources with a still poster fallback. | Superseded |
 | [`006`](006-cloudflare-pages.md) | Deploy the static application with Cloudflare Pages. | Accepted |
-| [`007`](007-static-landing.md) | Use the approved SVG landing artwork and a native menu. | Accepted |
+| [`007`](007-static-landing.md) | Use a 3D paper wall with a WebP fallback, SVG lettering and a native menu. | Accepted |
 
 ## Template
 

@@ -16,7 +16,10 @@ This is the canonical refactor map.
 | `src/components/ui/DataOverlay.jsx` | Ambient location/time metadata | Fix timezone and update once per minute. |
 | `src/pages/Home.jsx` | Homepage composition | Keep panels mounted and reveal only the selected section. |
 | `src/data/sections.js` | Menu labels and IDs | Share order across Home and Navbar. |
-| `src/lib/landingMotion.js` | Mouse motion | Bind only on the opening screen and menu. |
+| `src/lib/landingMotion.js` | Three.js scene, picking and flight | Load only on Home with motion and WebGL2. Pause while panels are open. |
+| `src/lib/paperWall.js` | Paper geometry and shaders | Transfer sheets from the wall to a separate instanced mesh for flying pages. |
+| `src/lib/digitalLight.js` | Hero lighting effects | Generate local textures for blue lightning and floating shards. |
+| `public/background/fourth-wall.webp` | Static fallback | Replaces `black-glare.svg` for reduced motion and rendering failures. |
 | `src/components/ui/Wordmark.jsx` | Inline wordmark | Moved from `public/caursty.svg` so the document controls reduced motion. |
 | `src/pages/Projects.jsx` | Project placeholder | Shared by the index and Home. |
 | `src/pages/ProjectDetail.jsx` | Project case study | Add. |
