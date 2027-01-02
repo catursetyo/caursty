@@ -166,4 +166,4 @@ The application is a static Vite build. Hosting must:
 - avoid caching `index.html` permanently,
 - preserve public resume and social-preview assets.
 
-Cloudflare Pages builds `main` with `npm run build`, publishes `dist/`, and provides its built-in SPA fallback when no top-level `404.html` exists.
+Cloudflare Pages runs `bun install --frozen-lockfile && bun run build`, publishes `dist/`, and provides its built-in SPA fallback when no top-level `404.html` exists. Production sets `SKIP_DEPENDENCY_INSTALL=1`.

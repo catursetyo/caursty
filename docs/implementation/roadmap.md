@@ -39,8 +39,8 @@ Acceptance:
 - Unknown paths show NotFound.
 - Modifier-click works.
 - Reduced-motion mode disables smooth scrolling.
-- `npm run lint` passes.
-- `npm run build` passes.
+- `bun run lint` passes.
+- `bun run build` passes.
 - Metadata no longer contains Vite placeholders.
 
 ## Phase 2 — Visual Identity

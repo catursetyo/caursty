@@ -125,5 +125,5 @@ V1 is shipped when:
 - Reduced-motion users can navigate without smooth-scroll or transform-heavy effects.
 - The hero asset is optimized.
 - No primary route is empty or exposes developer-facing setup text.
-- `npm run lint` and `npm run build` pass.
+- `bun run lint` and `bun run build` pass.
 - Deployment fallback, metadata, favicon, and social preview are configured.

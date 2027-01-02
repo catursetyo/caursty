@@ -144,14 +144,14 @@ Keep the change as small as possible while still being coherent. Do not split on
 For React, CSS, routing, data, or dependency changes, run:
 
 ```bash
-npm run lint
-npm run build
+bun run lint
+bun run build
 ```
 
 When tests exist, also run:
 
 ```bash
-npm test
+bun test
 ```
 
 Manually verify relevant routes and viewports. The minimum matrix is defined in `docs/quality/code_quality.md`.

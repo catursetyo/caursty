@@ -72,14 +72,14 @@ Do not use low-contrast metadata for important content.
 For code, CSS, route, data, or dependency changes:
 
 ```bash
-npm run lint
-npm run build
+bun run lint
+bun run build
 ```
 
 When tests exist:
 
 ```bash
-npm test
+bun test
 ```
 
 Do not report success without command output.

@@ -8,6 +8,8 @@ This file describes what exists now. It is not a wish list.
 
 ## Done
 
+- Bun 1.4.5 is the local runtime and package manager. The migrated `bun.lock` replaces `package-lock.json`.
+
 - Vite + React application remains intact.
 - Tailwind CSS, Framer Motion, Lenis, Lucide React, and local Space Grotesk remain installed.
 - Blog and social content live in `src/data/` modules.
