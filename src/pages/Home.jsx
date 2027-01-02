@@ -141,9 +141,10 @@ function HomeHero({ active, entered, onEnter, views }) {
     };
   }, [showWall]);
 
+  const paused = Boolean(active);
   useEffect(() => {
-    animation.current?.setPaused(Boolean(active));
-  }, [active]);
+    animation.current?.setPaused(paused);
+  }, [paused]);
 
   function enter() {
     onEnter();
@@ -238,9 +239,9 @@ export default function Home() {
   const [views, setViews] = useState(null);
   const active = sectionFromHash(location.hash);
   const [entered, setEntered] = useState(() => Boolean(active));
+  if (active && !entered) setEntered(true);
   const [guestbookLoaded, setGuestbookLoaded] = useState(() => active === 'guestbook');
   if (active === 'guestbook' && !guestbookLoaded) setGuestbookLoaded(true);
-  const isEntered = entered || Boolean(active);
   const closeLink = useRef(null);
   const lastSection = useRef(null);
 
@@ -250,7 +251,7 @@ export default function Home() {
 
   useLayoutEffect(() => {
     if (!active) {
-      if (lastSection.current) {
+      if (lastSection.current && entered) {
         document.querySelector(`#home-menu a[data-section="${lastSection.current}"]`)?.focus({ preventScroll: true });
       }
       return;
@@ -261,13 +262,12 @@ export default function Home() {
 
     function closeOnEscape(event) {
       if (event.key === 'Escape') {
-        setEntered(true);
         navigate('#home');
       }
     }
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [active, navigate]);
+  }, [active, entered, navigate]);
 
   const content = {
     about: <About />,
@@ -286,7 +286,7 @@ export default function Home() {
 
   return (
     <section id="home" className="home-page">
-      <HomeHero views={views} active={active} entered={isEntered} onEnter={() => setEntered(true)} />
+      <HomeHero views={views} active={active} entered={entered} onEnter={() => setEntered(true)} />
       <div className="home-panels">
         {sections.map(({ id, label }) => (
           <section
@@ -308,7 +308,6 @@ export default function Home() {
               <Link
                 ref={active === id ? closeLink : null}
                 to="#home"
-                onClick={() => setEntered(true)}
                 aria-label={`Close ${label}`}
               >
                 <X aria-hidden="true" size={21} />

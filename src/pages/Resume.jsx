@@ -4,8 +4,8 @@ import { socials } from '../data/socials';
 
 const email = socials.find((social) => social.label === 'email');
 
-export default function Resume() {
-  const resumeUrl = import.meta.env.VITE_RESUME_URL;
+export default function Resume({ url = import.meta.env.VITE_RESUME_URL } = {}) {
+  const resumeUrl = resolveResumeUrl(url);
 
   useEffect(() => {
     if (resumeUrl) window.location.replace(resumeUrl);
@@ -38,4 +38,19 @@ export default function Resume() {
       </a>
     </section>
   );
+}
+
+function resolveResumeUrl(raw) {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//') || /^\/resume\/?($|[?#])/i.test(trimmed)) return '';
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
 }

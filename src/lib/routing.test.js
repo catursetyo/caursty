@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { AppShell } from '../App';
 import Navbar from '../components/layout/Navbar';
+import Resume from '../pages/Resume';
 import { findPublishedPost, getPublishedPosts } from '../data/posts';
 import { findPublishedProject, getPublishedProjects } from '../data/projects';
 import { sectionFromHash } from '../data/sections';
@@ -35,6 +36,19 @@ test('unknown routes render NotFound and internal nav highlights active nested r
   const navHtml = renderNavbar('/blog/missing-slug');
   expect(navHtml).toContain('aria-current="page"');
   expect(navHtml).toContain('href="/#blog"');
+  expect(renderNavbar('/PROJECTS')).toContain('aria-current="page"');
+  expect(renderNavbar('/Blog/missing-slug')).toContain('aria-current="page"');
+});
+
+test('Resume guards against whitespace, unsafe schemes, and self-redirect loops', () => {
+  const renderResume = (url) => renderToStaticMarkup(createElement(Resume, { url }));
+  expect(renderResume('https://caursty.space/catur-setyo-ragil-cv.pdf')).toContain('Catur Setyo Ragil — Resume');
+  expect(renderResume('/catur-setyo-ragil-cv.pdf')).toContain('href="/catur-setyo-ragil-cv.pdf"');
+  expect(renderResume('   ')).toContain('Resume is being updated.');
+  expect(renderResume('/resume')).toContain('Resume is being updated.');
+  expect(renderResume('/resume/')).toContain('Resume is being updated.');
+  expect(renderResume('//evil.example/cv.pdf')).toContain('Resume is being updated.');
+  expect(renderResume('javascript:alert(1)')).toContain('Resume is being updated.');
 });
 
 test('sectionFromHash resolves valid sections and legacy #work alias', () => {

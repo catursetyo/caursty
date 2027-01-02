@@ -23,6 +23,7 @@ The Turnstile secret key belongs only in Supabase Auth's CAPTCHA settings. Never
 ## Verification
 
 ```bash
+bun test
 bun run lint
 bun run build
 ```

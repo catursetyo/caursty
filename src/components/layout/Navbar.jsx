@@ -6,6 +6,7 @@ import { sections } from '../../data/sections';
 export default function Navbar() {
   const { pathname } = useLocation();
   if (pathname === '/') return null;
+  const current = pathname.toLowerCase();
 
   return (
     <nav className="site-nav" aria-label="Primary navigation">
@@ -19,7 +20,7 @@ export default function Navbar() {
 
       <div className="site-nav-links">
         {sections.map(({ id, label }) => {
-          const active = pathname === `/${id}` || pathname.startsWith(`/${id}/`);
+          const active = current === `/${id}` || current.startsWith(`/${id}/`);
           return (
             <Link
               key={id}

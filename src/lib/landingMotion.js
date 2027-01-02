@@ -104,7 +104,8 @@ export function animatePages(hero, context, opening) {
   function move(event) {
     if (!event.isPrimary) return;
     const hit = pick(event);
-    canvas.style.cursor = grabbed ? 'grabbing' : hit ? 'grab' : '';
+    const grabbable = canGrabHit(hit, wall, pages.length, air.instanceMatrix.count);
+    canvas.style.cursor = grabbed ? 'grabbing' : grabbable ? 'grab' : '';
   }
 
   function leave() {
