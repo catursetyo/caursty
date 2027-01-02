@@ -4,19 +4,24 @@
 
 - `react`
 - `react-dom`
+- `react-router-dom`
 - `vite`
 - `tailwindcss`
-- `framer-motion`
-- `lenis`
+- `lenis` (dynamically imported on internal routes when reduced motion is off)
 - `lucide-react`
 - `@fontsource/space-grotesk`
-- `@fontsource/barlow-condensed`
+- `@fontsource/barlow-condensed` (loaded only by internal-route `Navbar`)
 - `@fontsource/inter`
 - `@fontsource/poppins`
 - `@fontsource/dm-sans`
-- `@supabase/supabase-js`
+- `@supabase/supabase-js` (dynamically imported when Supabase is configured)
+- `three` (dynamically imported for the 3D hero background only, with static WebP fallback)
 
-## Approved Addition
+## Removed Dependencies
+
+- `framer-motion`: removed after verifying zero imports across `src/`.
+
+## Approved Scope Notes
 
 ### `three`
 
@@ -24,20 +29,11 @@ Approved only for the 3D hero background. Keep the renderer in the dynamically i
 
 ### `@supabase/supabase-js`
 
-Approved because the guestbook uses Supabase anonymous Auth, owner magic links, session changes, and PostgreSQL RPC calls. The SDK replaces custom token and callback handling; no service-role secret is shipped to the browser.
+Approved because the guestbook uses Supabase anonymous Auth, owner magic links, session changes, and PostgreSQL RPC calls. Loaded lazily through `src/lib/supabase.js`; no service-role secret is shipped to the browser.
 
 ### `react-router-dom`
 
-Approved because the application now has:
-
-- multiple top-level routes,
-- nested slug routes,
-- active navigation,
-- not-found handling,
-- browser history requirements,
-- direct-route loading requirements.
-
-The manual pathname switch is no longer the smallest reliable solution.
+Used for declarative route matching, nested slug routes, active navigation, trailing-slash normalization, not-found handling, and native link/history semantics.
 
 ## Avoid in V1
 

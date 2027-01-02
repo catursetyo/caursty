@@ -1,6 +1,6 @@
 # Portfolio Redesign Documentation
 
-This directory contains the product, architecture, design, feature, and quality rules for the `v2-redesign` branch.
+This directory contains the product, architecture, design, feature, and quality rules for the portfolio (currently developed on the `dev` branch).
 
 Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 
@@ -22,7 +22,7 @@ Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 | Architecture | [`architecture/architecture.md`](architecture/architecture.md) | Frontend structure, routing, data boundaries, scrolling, and deployment. |
 | Architecture | [`architecture/backend.md`](architecture/backend.md) | Minimal backend contract for guestbook and optional counter. |
 | Architecture | [`architecture/refactor_mapping.md`](architecture/refactor_mapping.md) | Current-file to target-file migration map. |
-| Audit | [`audit/current_state.md`](audit/current_state.md) | Audit of the reviewed `v2-redesign` snapshot. |
+| Audit | [`audit/current_state.md`](audit/current_state.md) | Audit of the current `dev` snapshot. |
 | Design | [`design/design_system.md`](design/design_system.md) | Brand, color, typography, layout, imagery, glass, motion, and responsive rules. |
 | Dependencies | [`dependencies/dependency_rules.md`](dependencies/dependency_rules.md) | Allowed, approved, discouraged, and removable dependencies. |
 | Features | [`features/blog.md`](features/blog.md) | Blog content and route behavior. |

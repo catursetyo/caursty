@@ -6,16 +6,13 @@ Keep:
 
 - Vite.
 - React.
+- React Router (`react-router-dom`).
 - Tailwind CSS.
-- Framer Motion.
-- Lenis.
+- Lenis (dynamically imported on internal routes when reduced motion is off).
 - Lucide React.
-- Space Grotesk through `@fontsource`.
-- Supabase JS for guestbook Auth and RPC calls.
-
-Approved addition:
-
-- `react-router-dom` for route matching, navigation, parameters, not-found handling, and link semantics.
+- Space Grotesk and approved local families through `@fontsource`.
+- Supabase JS (dynamically imported for guestbook Auth and RPC calls).
+- Three.js (dynamically imported for the 3D hero background only).
 
 Do not migrate to Next.js for this redesign.
 
@@ -107,21 +104,18 @@ Lenis is enhancement, not a requirement for content access.
 
 Rules:
 
-- Use currently supported Lenis options.
-- Prefer `autoRaf` over unmanaged RAF.
-- Destroy the Lenis instance during cleanup.
-- Do not register duplicate anchor handlers.
-- Disable Lenis for `prefers-reduced-motion`.
-- Coordinate route scroll reset or restoration through one component.
-- Test hash navigation with Lenis enabled and disabled.
-- Do not mix `window.scrollTo` and Lenis scroll calls without an explicit reason.
+- Disable Lenis on `/` (single-viewport homepage with internal panel scrolling).
+- Dynamically import Lenis on internal routes only when `prefers-reduced-motion` is not active.
+- Use `autoRaf: true` instead of an unmanaged RAF loop.
+- Destroy the Lenis instance during cleanup or when reduced motion turns on.
+- Coordinate route scroll reset and hash scrolling exclusively through `SmoothScroller`.
+- Do not mix `window.scrollTo` and active Lenis scroll calls.
 
 ## Motion
 
-- Framer Motion is for page or element transitions that improve hierarchy.
-- Avoid wrapping every section in animation.
-- The first hero reveal runs once.
-- Reduced-motion mode removes nonessential movement.
+- Use CSS transitions and SVG/WebGL hero motion sparingly to orient rather than hide content.
+- The first hero entry wave runs once on normal entry.
+- Reduced-motion mode removes nonessential movement and skips loading Three.js and Lenis.
 - Content must be present in the document without waiting for animation.
 
 ## State

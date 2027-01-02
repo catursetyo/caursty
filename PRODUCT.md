@@ -23,7 +23,7 @@ Do not clone akryst.moe, use its assets or identity, cover the site in glass pan
 ## Design Principles
 
 - Let real project evidence lead.
-- Use one strong visual atmosphere across the long scroll.
+- Use one strong visual atmosphere across the homepage panels and internal routes.
 - Keep metadata quiet and primary content readable.
 - Use motion to orient, never to hide.
 - Preserve familiar navigation and accessible interaction.

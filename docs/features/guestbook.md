@@ -47,6 +47,8 @@ The embedded guestbook loads only when it approaches the viewport. Anonymous Aut
 - Server applies a short cooldown to repeated toggles.
 - Counts come from the server.
 - Owner likes also set a server-controlled `liked by caur` marker.
+- Visitors without an existing session verify inline with Turnstile on the target entry; once verified, the pending like submits automatically without opening the message composer.
+- Single-use Turnstile tokens reset after every remote attempt, including failed attempts.
 - The client reloads server state after a successful toggle.
 
 ## UI States
@@ -99,13 +101,13 @@ Use `aria-live` for submission feedback.
 
 ## Layout
 
-- Guestbook belongs near the bottom of Home.
+- Guestbook opens inside the homepage Guestbook panel (`/#guestbook`).
 - Messages are compact rows, not oversized cards.
 - Replies indent one level.
-- Name and date use metadata styling.
+- Name and date use WCAG AA metadata styling.
 - Message text uses readable body contrast.
 - Like count aligns consistently.
-- Reply form appears only for the selected message.
+- Reply form appears only for the selected message and keeps drafts isolated per message.
 
 ## Owner Replies
 
