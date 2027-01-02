@@ -41,7 +41,7 @@ This file describes what exists now. It is not a wish list.
 - The fixed preloader has been removed.
 - Lenis skips reduced-motion users, supports hash links, and cancels its animation frame on cleanup.
 - Ambient time uses the `Asia/Jakarta` timezone and updates once per minute.
-- Abacus counts the first Home load per document on both production hostnames. Local and preview builds read the same count without incrementing it. Zero is preserved.
+- Abacus counts the first Home load per document on the configured production hostnames. Local and preview builds read the same count without incrementing it. Zero is preserved.
 - Basic title, description, theme color, and Open Graph metadata are configured.
 - The browser title is `caursty`.
 - Unknown application paths render a dedicated NotFound page, and Cloudflare Pages provides the production SPA fallback.
