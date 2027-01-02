@@ -90,6 +90,43 @@ function sanitizeStoredEntry(item, includeReplies) {
   return entry;
 }
 
+export async function runRemoteAction(busyRef, id, setBusyId, setStatus, {
+  mutate,
+  onMutated,
+  reload,
+  successStatus = '',
+  reloadErrorStatus,
+  onError,
+  onFinally,
+}) {
+  if (busyRef.current) return false;
+  busyRef.current = true;
+  setBusyId(id);
+  setStatus('');
+
+  let mutated = false;
+  let reloaded = false;
+  try {
+    await mutate();
+    mutated = true;
+    onMutated?.();
+    await reload();
+    reloaded = true;
+    if (successStatus) setStatus(successStatus);
+    return true;
+  } catch (error) {
+    setStatus(mutated ? reloadErrorStatus : onError(error));
+    return false;
+  } finally {
+    try {
+      await onFinally?.({ mutated, reloaded });
+    } finally {
+      busyRef.current = false;
+      setBusyId('');
+    }
+  }
+}
+
 function withToggledLike(item) {
   return {
     ...item,

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { addMessage, initialMessages, nestEntries, parseStoredMessages, toggleLike } from './guestbook';
+import { addMessage, initialMessages, nestEntries, parseStoredMessages, runRemoteAction, toggleLike } from './guestbook';
+import { hasGuestbookSession } from './guestbookApi';
 
 test('addMessage trims, caps length, falls back to anonymous, and ignores blank messages', () => {
   expect(addMessage([], { name: '  ', message: '   ' })).toEqual([]);
@@ -104,4 +105,167 @@ test('parseStoredMessages handles non-array, malformed, and invalid localStorage
       ],
     },
   ]);
+});
+
+test('runRemoteAction blocks concurrent actions and handles sign-out partial reload failure safely', async () => {
+  const busyRef = { current: false };
+  const busyHistory = [];
+  let status = 'stale status';
+  const setBusyId = (id) => busyHistory.push(id);
+  const setStatus = (next) => {
+    status = next;
+  };
+
+  let releaseDelete;
+  const deleteGate = new Promise((resolve) => {
+    releaseDelete = resolve;
+  });
+  let signOutCalls = 0;
+
+  const first = runRemoteAction(busyRef, 'delete:m1', setBusyId, setStatus, {
+    mutate: () => deleteGate,
+    reload: async () => {},
+    successStatus: 'Message deleted.',
+    reloadErrorStatus: 'Message deleted. Refresh to reload messages.',
+    onError: () => 'Message could not be deleted. Please retry.',
+  });
+
+  // Same-tick concurrent sign-out must be rejected without touching busyId or calling mutate.
+  const concurrent = await runRemoteAction(busyRef, 'signout', setBusyId, setStatus, {
+    mutate: async () => {
+      signOutCalls += 1;
+    },
+    reload: async () => {},
+    successStatus: 'Owner session ended.',
+    reloadErrorStatus: 'Owner session ended. Refresh to reload messages.',
+    onError: () => 'Could not sign out. Please retry.',
+  });
+
+  expect(concurrent).toBe(false);
+  expect(signOutCalls).toBe(0);
+  expect(busyRef.current).toBe(true);
+  expect(busyHistory).toEqual(['delete:m1']);
+
+  releaseDelete();
+  expect(await first).toBe(true);
+  expect(busyRef.current).toBe(false);
+  expect(busyHistory).toEqual(['delete:m1', '']);
+  expect(status).toBe('Message deleted.');
+
+  // Sign-out succeeds, then reloadRemote rejects: local session clears and status stays truthful.
+  let isOwner = true;
+  let hasSession = true;
+  const partialSignOut = await runRemoteAction(busyRef, 'signout', setBusyId, setStatus, {
+    mutate: async () => {},
+    onMutated: () => {
+      isOwner = false;
+      hasSession = false;
+    },
+    reload: async () => {
+      throw new Error('offline');
+    },
+    successStatus: 'Owner session ended.',
+    reloadErrorStatus: 'Owner session ended. Refresh to reload messages.',
+    onError: () => 'Could not sign out. Please retry.',
+  });
+
+  expect(partialSignOut).toBe(false);
+  expect(isOwner).toBe(false);
+  expect(hasSession).toBe(false);
+  expect(status).toBe('Owner session ended. Refresh to reload messages.');
+  expect(busyRef.current).toBe(false);
+});
+
+test('runRemoteAction preserves state on mutation failure and unlocks even if onFinally rejects', async () => {
+  const busyRef = { current: false };
+  let busyId = '';
+  let status = '';
+  let mutatedCalled = false;
+  let hasSession = true;
+  let finallyFlags = null;
+
+  const failedSignOut = await runRemoteAction(busyRef, 'signout', (id) => {
+    busyId = id;
+  }, (next) => {
+    status = next;
+  }, {
+    mutate: async () => {
+      const error = new Error('captcha');
+      error.code = 'captcha_required';
+      throw error;
+    },
+    onMutated: () => {
+      mutatedCalled = true;
+    },
+    reload: async () => {},
+    reloadErrorStatus: 'Should not be used.',
+    onError: (error) => {
+      if (error?.code === 'captcha_required') hasSession = false;
+      return 'Complete the spam verification before continuing.';
+    },
+    onFinally: async (flags) => {
+      finallyFlags = flags;
+    },
+  });
+
+  expect(failedSignOut).toBe(false);
+  expect(mutatedCalled).toBe(false);
+  expect(hasSession).toBe(false);
+  expect(status).toBe('Complete the spam verification before continuing.');
+  expect(finallyFlags).toEqual({ mutated: false, reloaded: false });
+  expect(busyRef.current).toBe(false);
+  expect(busyId).toBe('');
+
+  // Even an unexpected rejection in onFinally must release busyRef and busyId.
+  await expect(
+    runRemoteAction(busyRef, 'message', (id) => {
+      busyId = id;
+    }, (next) => {
+      status = next;
+    }, {
+      mutate: async () => {},
+      reload: async () => {},
+      successStatus: 'Message published.',
+      reloadErrorStatus: 'Message published. Refresh to reload messages.',
+      onError: () => 'error',
+      onFinally: async () => {
+        throw new Error('cleanup failure');
+      },
+    }),
+  ).rejects.toThrow('cleanup failure');
+  expect(busyRef.current).toBe(false);
+  expect(busyId).toBe('');
+});
+
+test('hasGuestbookSession handles active sessions, errors, and thrown rejections safely', async () => {
+  expect(await hasGuestbookSession(async () => null)).toBe(false);
+  expect(
+    await hasGuestbookSession(async () => ({
+      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } }, error: null }) },
+    })),
+  ).toBe(true);
+  expect(
+    await hasGuestbookSession(async () => ({
+      auth: { getSession: async () => ({ data: { session: null }, error: null }) },
+    })),
+  ).toBe(false);
+  expect(
+    await hasGuestbookSession(async () => ({
+      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1' } } }, error: new Error('expired') }) },
+    })),
+  ).toBe(false);
+  expect(
+    await hasGuestbookSession(async () => ({
+      auth: {
+        getSession: async () => {
+          throw new Error('storage blocked');
+        },
+      },
+    })),
+  ).toBe(false);
+  expect(
+    await hasGuestbookSession(async () => {
+      throw new Error('chunk failed');
+    }),
+  ).toBe(false);
 });

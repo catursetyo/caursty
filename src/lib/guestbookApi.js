@@ -92,11 +92,15 @@ export async function signOutOwner() {
   if (error) throw error;
 }
 
-export async function hasGuestbookSession() {
-  const supabase = await getSupabase().catch(() => null);
-  if (!supabase) return false;
-  const { data, error } = await supabase.auth.getSession();
-  return !error && Boolean(data.session);
+export async function hasGuestbookSession(loadClient = getSupabase) {
+  try {
+    const supabase = await loadClient();
+    if (!supabase) return false;
+    const { data, error } = await supabase.auth.getSession();
+    return !error && Boolean(data?.session);
+  } catch {
+    return false;
+  }
 }
 
 export function onOwnerAuthChange(callback) {

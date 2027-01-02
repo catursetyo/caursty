@@ -10,7 +10,7 @@ import {
   submitOwnerReply,
   toggleRemoteLike,
 } from '../lib/guestbookApi';
-import { addMessage, parseStoredMessages, toggleLike } from '../lib/guestbook';
+import { addMessage, parseStoredMessages, runRemoteAction, toggleLike } from '../lib/guestbook';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 const STORAGE_KEY = 'caur_guestbook';
@@ -20,6 +20,7 @@ export default function Guestbook({ embedded = false }) {
   const remote = isSupabaseConfigured;
   const localPreview = !remote && import.meta.env.DEV;
   const sectionRef = useRef(null);
+  const busyRef = useRef(false);
   const [messages, setMessages] = useState(() => (localPreview ? readMessages() : []));
   const [form, setForm] = useState({ name: '', message: '' });
   const [replyTo, setReplyTo] = useState(null);
@@ -54,6 +55,13 @@ export default function Guestbook({ embedded = false }) {
     return () => observer.disconnect();
   }, [nearby]);
 
+  function applyRemoteState(result) {
+    setMessages(result.messages);
+    setIsOwner(result.isOwner);
+    setHasSession(result.hasSession);
+    setUnavailable(false);
+  }
+
   useEffect(() => {
     if (!remote || !nearby) return undefined;
 
@@ -75,13 +83,6 @@ export default function Guestbook({ embedded = false }) {
     };
   }, [remote, nearby]);
 
-  function applyRemoteState(result) {
-    setMessages(result.messages);
-    setIsOwner(result.isOwner);
-    setHasSession(result.hasSession);
-    setUnavailable(false);
-  }
-
   async function reloadRemote() {
     applyRemoteState(await fetchGuestbook());
   }
@@ -93,7 +94,7 @@ export default function Guestbook({ embedded = false }) {
 
   async function handleMessageSubmit(event) {
     event.preventDefault();
-    if (busyId) return;
+    if (busyRef.current) return;
 
     const trimmedName = form.name.trim();
     const trimmedMessage = form.message.trim();
@@ -102,62 +103,68 @@ export default function Guestbook({ embedded = false }) {
       return;
     }
 
-    if (remote && !hasSession && !captchaToken) {
+    if (!remote) {
+      setMessages((items) => addMessage(items, { name: trimmedName, message: trimmedMessage }));
+      setForm({ name: '', message: '' });
+      setComposerOpen(false);
+      setStatus('Message saved in this browser.');
+      return;
+    }
+
+    if (!hasSession && !captchaToken) {
       setStatus('Complete the spam verification before sending a message.');
       return;
     }
 
-    const usedCaptcha = remote && !hasSession && Boolean(captchaToken);
-    let succeeded = false;
-    setBusyId('message');
-    setStatus('');
-
-    try {
-      if (remote) {
-        await submitGuestbookMessage({ name: trimmedName, message: trimmedMessage }, captchaToken);
-        await reloadRemote();
-        setStatus('Message published.');
-      } else {
-        setMessages((items) => addMessage(items, { name: trimmedName, message: trimmedMessage }));
-        setStatus('Message saved in this browser.');
-      }
-      succeeded = true;
-      setForm({ name: '', message: '' });
-      setComposerOpen(false);
-    } catch (error) {
-      setStatus(getGuestbookError(error, 'Message could not be submitted. Please retry.'));
-    } finally {
-      if (usedCaptcha) {
+    const usedCaptcha = !hasSession && Boolean(captchaToken);
+    await runRemoteAction(busyRef, 'message', setBusyId, setStatus, {
+      mutate: () => submitGuestbookMessage({ name: trimmedName, message: trimmedMessage }, captchaToken),
+      onMutated: () => {
+        setForm({ name: '', message: '' });
+        setComposerOpen(false);
+      },
+      reload: reloadRemote,
+      successStatus: 'Message published.',
+      reloadErrorStatus: 'Message published. Refresh to reload messages.',
+      onError: (error) => {
+        if (error?.code === 'captcha_required') {
+          setHasSession(false);
+          setIsOwner(false);
+        }
+        return getGuestbookError(error, 'Message could not be submitted. Please retry.');
+      },
+      onFinally: async ({ reloaded }) => {
+        if (!usedCaptcha) return;
         resetCaptcha();
-        if (!succeeded && (await hasGuestbookSession())) setHasSession(true);
-      }
-      setBusyId('');
-    }
+        if (!reloaded && (await hasGuestbookSession())) setHasSession(true);
+      },
+    });
   }
 
   async function submitLike(entryId, token) {
-    if (busyId) return;
     const usedCaptcha = remote && !hasSession && Boolean(token);
-    let succeeded = false;
-    setBusyId(`like:${entryId}`);
-    setStatus('');
-    try {
-      await toggleRemoteLike(entryId, token);
-      await reloadRemote();
-      succeeded = true;
-    } catch (error) {
-      setStatus(getGuestbookError(error, 'Like could not be updated. Please retry.', 'Please wait a moment before updating this like.'));
-    } finally {
-      if (usedCaptcha) {
+    await runRemoteAction(busyRef, `like:${entryId}`, setBusyId, setStatus, {
+      mutate: () => toggleRemoteLike(entryId, token),
+      reload: reloadRemote,
+      reloadErrorStatus: 'Like updated. Refresh to reload counts.',
+      onError: (error) => {
+        if (error?.code === 'captcha_required') {
+          setHasSession(false);
+          setIsOwner(false);
+          setPendingLikeId(entryId);
+        }
+        return getGuestbookError(error, 'Like could not be updated. Please retry.', 'Please wait a moment before updating this like.');
+      },
+      onFinally: async ({ reloaded }) => {
+        if (!usedCaptcha) return;
         resetCaptcha();
-        if (!succeeded && (await hasGuestbookSession())) setHasSession(true);
-      }
-      setBusyId('');
-    }
+        if (!reloaded && (await hasGuestbookSession())) setHasSession(true);
+      },
+    });
   }
 
   async function handleLike(entryId) {
-    if (busyId) return;
+    if (busyRef.current) return;
     if (!remote) {
       setMessages((items) => toggleLike(items, entryId));
       return;
@@ -174,7 +181,7 @@ export default function Guestbook({ embedded = false }) {
   }
 
   function handleLikeVerify(token) {
-    if (!token || !pendingLikeId || busyId) return;
+    if (!token || !pendingLikeId || busyRef.current) return;
     const targetId = pendingLikeId;
     setPendingLikeId(null);
     submitLike(targetId, token);
@@ -182,59 +189,63 @@ export default function Guestbook({ embedded = false }) {
 
   async function handleReplySubmit(event, entryId) {
     event.preventDefault();
-    if (busyId) return;
+    if (busyRef.current) return;
     const draft = (replyDrafts[entryId] ?? '').trim();
     if (!draft || draft.length > 220) {
       setStatus('Reply must contain 1 to 220 characters.');
       return;
     }
-    setBusyId(`reply:${entryId}`);
-    setStatus('');
 
-    try {
-      await submitOwnerReply(entryId, draft);
-      setReplyDrafts((drafts) => {
-        const next = { ...drafts };
-        delete next[entryId];
-        return next;
-      });
-      setReplyTo(null);
-      await reloadRemote();
-      setStatus('Reply published.');
-    } catch {
-      setStatus('Reply could not be published. Please retry.');
-    } finally {
-      setBusyId('');
-    }
+    await runRemoteAction(busyRef, `reply:${entryId}`, setBusyId, setStatus, {
+      mutate: () => submitOwnerReply(entryId, draft),
+      onMutated: () => {
+        setReplyDrafts((drafts) => {
+          const next = { ...drafts };
+          delete next[entryId];
+          return next;
+        });
+        setReplyTo(null);
+      },
+      reload: reloadRemote,
+      successStatus: 'Reply published.',
+      reloadErrorStatus: 'Reply published. Refresh to reload messages.',
+      onError: () => 'Reply could not be published. Please retry.',
+    });
   }
 
   async function handleDelete(entryId) {
-    if (busyId) return;
-    setBusyId(`delete:${entryId}`);
-    try {
-      await moderateGuestbookEntry(entryId, 'delete');
-      await reloadRemote();
-      setStatus('Message deleted.');
-    } catch {
-      setStatus('Message could not be deleted. Please retry.');
-    } finally {
-      setBusyId('');
-    }
+    await runRemoteAction(busyRef, `delete:${entryId}`, setBusyId, setStatus, {
+      mutate: () => moderateGuestbookEntry(entryId, 'delete'),
+      onMutated: () => {
+        setReplyTo((current) => (current === entryId ? null : current));
+        setReplyDrafts((drafts) => {
+          if (!(entryId in drafts)) return drafts;
+          const next = { ...drafts };
+          delete next[entryId];
+          return next;
+        });
+      },
+      reload: reloadRemote,
+      successStatus: 'Message deleted.',
+      reloadErrorStatus: 'Message deleted. Refresh to reload messages.',
+      onError: () => 'Message could not be deleted. Please retry.',
+    });
   }
 
   async function handleOwnerSignOut() {
-    if (busyId) return;
-    setBusyId('signout');
-    try {
-      await signOutOwner();
-      setIsOwner(false);
-      await reloadRemote();
-      setStatus('Owner session ended.');
-    } catch {
-      setStatus('Could not sign out. Please retry.');
-    } finally {
-      setBusyId('');
-    }
+    await runRemoteAction(busyRef, 'signout', setBusyId, setStatus, {
+      mutate: signOutOwner,
+      onMutated: () => {
+        setIsOwner(false);
+        setHasSession(false);
+        setReplyTo(null);
+        setPendingLikeId(null);
+      },
+      reload: reloadRemote,
+      successStatus: 'Owner session ended.',
+      reloadErrorStatus: 'Owner session ended. Refresh to reload messages.',
+      onError: () => 'Could not sign out. Please retry.',
+    });
   }
 
   return (

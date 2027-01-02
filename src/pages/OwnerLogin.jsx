@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, LogIn, LogOut } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -11,6 +11,7 @@ import {
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 export default function OwnerLogin() {
+  const busyRef = useRef(false);
   const [email, setEmail] = useState('');
   const [access, setAccess] = useState({ isOwner: false, session: null });
   const [status, setStatus] = useState('');
@@ -31,7 +32,7 @@ export default function OwnerLogin() {
           if (active) setStatus('Owner access could not be verified.');
         })
         .finally(() => {
-          if (active) setLoading(false);
+          if (active && !busyRef.current) setLoading(false);
         });
     };
 
@@ -46,6 +47,8 @@ export default function OwnerLogin() {
 
   async function handleLogin(event) {
     event.preventDefault();
+    if (busyRef.current || loading) return;
+    busyRef.current = true;
     setLoading(true);
     setStatus('');
 
@@ -57,12 +60,16 @@ export default function OwnerLogin() {
     } finally {
       setCaptchaToken('');
       setCaptchaReset((value) => value + 1);
+      busyRef.current = false;
       setLoading(false);
     }
   }
 
   async function handleLogout() {
+    if (busyRef.current || loading) return;
+    busyRef.current = true;
     setLoading(true);
+    setStatus('');
     try {
       await signOutOwner();
       setAccess({ isOwner: false, session: null });
@@ -70,6 +77,7 @@ export default function OwnerLogin() {
     } catch {
       setStatus('Could not sign out.');
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   }
@@ -90,7 +98,7 @@ export default function OwnerLogin() {
           <p>You are signed in as caur. Owner controls are now available in the homepage guestbook.</p>
           <div className="owner-login-actions">
             <Link className="command-button" to="/#guestbook">open guestbook</Link>
-            <button className="command-button" type="button" onClick={handleLogout}>
+            <button className="command-button" type="button" onClick={handleLogout} disabled={loading}>
               logout <LogOut aria-hidden="true" />
             </button>
           </div>
@@ -109,7 +117,7 @@ export default function OwnerLogin() {
             send magic link <LogIn aria-hidden="true" />
           </button>
           {access.session && (
-            <button className="guestbook-text-button soft-link" type="button" onClick={handleLogout}>
+            <button className="guestbook-text-button soft-link" type="button" onClick={handleLogout} disabled={loading}>
               clear current session
             </button>
           )}
