@@ -1,24 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, LogIn, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   getOwnerAccess,
-  isSupabaseConfigured,
+  isGuestbookConfigured,
+  isTurnstileConfigured,
   onOwnerAuthChange,
   requestOwnerMagicLink,
   signOutOwner,
 } from '../lib/guestbookApi';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
-export default function OwnerLogin({ onNavigate }) {
+export default function OwnerLogin() {
+  const busyRef = useRef(false);
   const [email, setEmail] = useState('');
-  const [access, setAccess] = useState({ isOwner: false, session: null });
+  const [access, setAccess] = useState({ isOwner: false, hasSession: false });
   const [status, setStatus] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(isGuestbookConfigured);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return undefined;
+    if (!isGuestbookConfigured) return undefined;
 
     let active = true;
     const refreshAccess = () => {
@@ -30,7 +33,7 @@ export default function OwnerLogin({ onNavigate }) {
           if (active) setStatus('Owner access could not be verified.');
         })
         .finally(() => {
-          if (active) setLoading(false);
+          if (active && !busyRef.current) setLoading(false);
         });
     };
 
@@ -45,6 +48,8 @@ export default function OwnerLogin({ onNavigate }) {
 
   async function handleLogin(event) {
     event.preventDefault();
+    if (busyRef.current || loading) return;
+    busyRef.current = true;
     setLoading(true);
     setStatus('');
 
@@ -56,49 +61,58 @@ export default function OwnerLogin({ onNavigate }) {
     } finally {
       setCaptchaToken('');
       setCaptchaReset((value) => value + 1);
+      busyRef.current = false;
       setLoading(false);
     }
   }
 
   async function handleLogout() {
+    if (busyRef.current || loading) return;
+    busyRef.current = true;
     setLoading(true);
+    setStatus('');
     try {
       await signOutOwner();
-      setAccess({ isOwner: false, session: null });
+      setAccess({ isOwner: false, hasSession: false });
       setStatus('Owner session ended.');
     } catch {
       setStatus('Could not sign out.');
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
   }
 
   return (
     <section className="page-shell archive-page owner-login">
-      <a className="soft-link owner-login-back" href="/" onClick={(event) => handleInternalLink(event, '/', onNavigate)}>
+      <Link className="soft-link owner-login-back" to="/">
         <ArrowLeft aria-hidden="true" /> home
-      </a>
+      </Link>
       <p className="meta">private access</p>
       <h1 className="page-title">Guestbook owner</h1>
 
-      {!isSupabaseConfigured && <p className="muted owner-login-copy">Owner access is not available on this deployment.</p>}
+      {!isGuestbookConfigured && <p className="muted owner-login-copy">Owner access is not available on this deployment.</p>}
       {loading && <p className="muted owner-login-copy">Checking owner access...</p>}
 
-      {!loading && isSupabaseConfigured && access.isOwner && (
+      {!loading && isGuestbookConfigured && access.isOwner && (
         <div className="owner-login-panel">
           <p>You are signed in as caur. Owner controls are now available in the homepage guestbook.</p>
           <div className="owner-login-actions">
-            <a className="command-button" href="/#guestbook">open guestbook</a>
-            <button className="command-button" type="button" onClick={handleLogout}>
+            <Link className="command-button" to="/#guestbook">open guestbook</Link>
+            <button className="command-button" type="button" onClick={handleLogout} disabled={loading}>
               logout <LogOut aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
 
-      {!loading && isSupabaseConfigured && !access.isOwner && (
+      {!loading && isGuestbookConfigured && !access.isOwner && !isTurnstileConfigured && (
+        <p className="muted">Owner sign-in is temporarily unavailable.</p>
+      )}
+
+      {!loading && isGuestbookConfigured && !access.isOwner && isTurnstileConfigured && (
         <form className="owner-login-form" onSubmit={handleLogin}>
-          {access.session && <p className="muted">This session does not have owner access.</p>}
+          {access.hasSession && <p className="muted">This session does not have owner access.</p>}
           <label className="field">
             <span>Owner email</span>
             <input type="email" autoComplete="email" value={email} required onChange={(event) => setEmail(event.target.value)} />
@@ -107,8 +121,8 @@ export default function OwnerLogin({ onNavigate }) {
           <button className="command-button" type="submit" disabled={loading || !captchaToken}>
             send magic link <LogIn aria-hidden="true" />
           </button>
-          {access.session && (
-            <button className="guestbook-text-button soft-link" type="button" onClick={handleLogout}>
+          {access.hasSession && (
+            <button className="guestbook-text-button soft-link" type="button" onClick={handleLogout} disabled={loading}>
               clear current session
             </button>
           )}
@@ -118,10 +132,4 @@ export default function OwnerLogin({ onNavigate }) {
       <p className="form-status" aria-live="polite">{status}</p>
     </section>
   );
-}
-
-function handleInternalLink(event, path, onNavigate) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  onNavigate(path);
 }

@@ -4,40 +4,36 @@
 
 - `react`
 - `react-dom`
+- `react-router-dom`
 - `vite`
 - `tailwindcss`
-- `framer-motion`
-- `lenis`
+- `lenis` (dynamically imported on internal routes when reduced motion is off)
 - `lucide-react`
 - `@fontsource/space-grotesk`
-- `@fontsource/barlow-condensed`
+- `@fontsource/barlow-condensed` (loaded only by internal-route `Navbar`)
 - `@fontsource/inter`
 - `@fontsource/poppins`
 - `@fontsource/dm-sans`
-- `@supabase/supabase-js`
+- `convex` (server functions and CLI) and `convex-test` (development tests)
+- `three` (dynamically imported for the 3D hero background only, with static WebP fallback)
 
-## Approved Addition
+## Removed Dependencies
+
+- `framer-motion`: removed after verifying zero imports across `src/`.
+
+## Approved Scope Notes
 
 ### `three`
 
 Approved only for the 3D hero background. Keep the renderer in the dynamically imported Home effect and retain the static WebP fallback.
 
-### `@supabase/supabase-js`
+### `convex`
 
-Approved because the guestbook uses Supabase anonymous Auth, owner magic links, session changes, and PostgreSQL RPC calls. The SDK replaces custom token and callback handling; no service-role secret is shipped to the browser.
+Approved for guestbook storage and HTTP actions in ADR 008. Browser code uses fetch. The test package exercises private functions without cloud credentials.
 
 ### `react-router-dom`
 
-Approved because the application now has:
-
-- multiple top-level routes,
-- nested slug routes,
-- active navigation,
-- not-found handling,
-- browser history requirements,
-- direct-route loading requirements.
-
-The manual pathname switch is no longer the smallest reliable solution.
+Used for declarative route matching, nested slug routes, active navigation, trailing-slash normalization, not-found handling, and native link/history semantics.
 
 ## Avoid in V1
 
@@ -58,7 +54,7 @@ Allowed:
 
 - Database/API provider for guestbook.
 - Optional counting service.
-- Static hosting for CV and social preview.
+- Static hosting for social preview.
 - Deployment platform functions.
 
 Rules:

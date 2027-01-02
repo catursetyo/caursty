@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isTurnstileConfigured, turnstileSiteKey } from '../../lib/supabase';
+import { isTurnstileConfigured, turnstileSiteKey } from '../../lib/guestbookApi';
 
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let turnstileLoader;
@@ -7,7 +7,12 @@ let turnstileLoader;
 export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
+  const onVerifyRef = useRef(onVerify);
   const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    onVerifyRef.current = onVerify;
+  }, [onVerify]);
 
   useEffect(() => {
     if (!turnstileSiteKey) return undefined;
@@ -17,17 +22,18 @@ export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
     loadTurnstile()
       .then(() => {
         if (!active || !containerRef.current) return;
+        setLoadError(false);
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: turnstileSiteKey,
           theme: 'dark',
           size: 'flexible',
           callback: (token) => {
             setLoadError(false);
-            onVerify(token);
+            onVerifyRef.current(token);
           },
-          'expired-callback': () => onVerify(''),
+          'expired-callback': () => onVerifyRef.current(''),
           'error-callback': () => {
-            onVerify('');
+            onVerifyRef.current('');
             if (active) setLoadError(true);
           },
         });
@@ -43,7 +49,7 @@ export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
         widgetIdRef.current = null;
       }
     };
-  }, [onVerify, resetKey]);
+  }, [resetKey]);
 
   if (!isTurnstileConfigured) {
     return <p className="guestbook-state">Spam protection is not configured. Signing in is currently unavailable.</p>;

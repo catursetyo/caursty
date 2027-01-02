@@ -8,3 +8,9 @@ export const sections = [
   { id: 'contact', label: 'contact' },
   { id: 'credits', label: 'credits' },
 ];
+
+export function sectionFromHash(hash) {
+  const id = String(hash ?? '').replace(/^#/, '');
+  if (id === 'work') return 'projects';
+  return sections.find((section) => section.id === id)?.id;
+}

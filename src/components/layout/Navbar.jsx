@@ -1,37 +1,38 @@
+import '@fontsource/barlow-condensed/latin-700.css';
 import { Home } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { sections } from '../../data/sections';
 
-export default function Navbar({ activePath, onNavigate }) {
-  if (activePath === '/') return null;
+export default function Navbar() {
+  const { pathname } = useLocation();
+  if (pathname === '/') return null;
+  const current = pathname.toLowerCase();
 
   return (
     <nav className="site-nav" aria-label="Primary navigation">
-      <a
-        href="/"
+      <Link
+        to="/"
         aria-label="Home"
-        onClick={(event) => handleNav(event, '/', onNavigate)}
         className="site-nav-home soft-link"
       >
         <Home className="h-4 w-4" />
-      </a>
+      </Link>
 
       <div className="site-nav-links">
-        {sections.map(({ id, label }) => (
-          <a
-            key={id}
-            href={`/#${id}`}
-            className={`site-nav-link soft-link ${activePath.startsWith(`/${id}`) ? 'active' : ''}`}
-          >
-            {label}
-          </a>
-        ))}
+        {sections.map(({ id, label }) => {
+          const active = current === `/${id}` || current.startsWith(`/${id}/`);
+          return (
+            <Link
+              key={id}
+              to={`/#${id}`}
+              aria-current={active ? 'page' : undefined}
+              className={`site-nav-link soft-link ${active ? 'active' : ''}`}
+            >
+              {label}
+            </Link>
+          );
+        })}
       </div>
     </nav>
   );
-}
-
-function handleNav(event, path, onNavigate) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  onNavigate(path);
 }

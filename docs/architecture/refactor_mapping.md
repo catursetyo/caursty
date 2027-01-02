@@ -6,38 +6,37 @@ This is the canonical refactor map.
 
 | Current File | Target Role | Action |
 | --- | --- | --- |
-| `src/App.jsx` | App composition | Replace manual path matching with router composition. |
-| `src/app/router.jsx` | Route definition | Add during React Router refactor. |
-| `src/app/ScrollManager.jsx` | Route/hash scroll coordination | Add when replacing mixed scroll logic. |
+| `src/App.jsx` | App composition | Declarative React Router shell with lazy `Navbar` and `OwnerLogin`. |
 | `src/index.css` | Tokens and shared styles | Keep, then split only if it becomes difficult to navigate. |
-| `src/components/layout/Navbar.jsx` | Route-aware navigation | Use `NavLink`, nested active state, and homepage visibility behavior. |
-| `src/components/layout/SmoothScroller.jsx` | Lenis lifecycle | Use supported options, reduced-motion opt-out, and safe cleanup. |
+| `src/components/layout/Navbar.jsx` | Route-aware navigation | Lazy-loaded on internal routes; uses `Link`, nested active state (`aria-current`), and imports Barlow Condensed. |
+| `src/components/layout/SmoothScroller.jsx` | Lenis & route scroll coordinator | Skips Home and reduced-motion users; dynamically imports Lenis with `autoRaf: true` and coordinates route/hash scrolling. |
 | `src/components/ui/Preloader.jsx` | Removed loading overlay | Deleted; add a new intro only when it has measured user value. |
-| `src/components/ui/DataOverlay.jsx` | Ambient location/time metadata | Fix timezone and update once per minute. |
-| `src/pages/Home.jsx` | Homepage composition | Keep panels mounted and reveal only the selected section. |
-| `src/data/sections.js` | Menu labels and IDs | Share order across Home and Navbar. |
-| `src/lib/landingMotion.js` | Three.js scene, picking and flight | Load only on Home with motion and WebGL2. Pause while panels are open. |
-| `src/lib/paperWall.js` | Paper geometry and shaders | Transfer sheets from the wall to a separate instanced mesh for flying pages. |
-| `src/lib/digitalLight.js` | Hero lighting effects | Generate local textures for blue lightning and floating shards. |
+| `src/components/ui/DataOverlay.jsx` | Ambient location/time metadata | Mounted on internal routes only; `Asia/Jakarta` timezone updated once per minute. |
+| `src/pages/Home.jsx` | Homepage composition | Uses React Router hash state; lazily mounts `Guestbook` on first visit and keeps it mounted to preserve drafts. |
+| `src/data/sections.js` | Menu labels, IDs and hash lookup | Shares order across Home and Navbar; exports `sectionFromHash`. |
+| `src/lib/landingMotion.js` | Three.js scene, picking and flight | Loads only on Home with motion and WebGL2; accumulates simulation clock across pauses, guards zero-size resize, and keeps airborne sheets grabbable at capacity. |
+| `src/lib/paperWall.js` | Paper geometry and shaders | Transfers sheets from the wall to a separate instanced mesh for flying pages. |
+| `src/lib/digitalLight.js` | Hero lighting effects | Generates local textures for blue lightning and floating shards. |
 | `public/background/fourth-wall.webp` | Static fallback | Replaces `black-glare.svg` for reduced motion and rendering failures. |
+| `public/profile/profile.webp` | Optimized avatar | 200×200 WebP replacing the 584 kB `profile.png`. |
 | `src/components/ui/Wordmark.jsx` | Inline wordmark | Moved from `public/caursty.svg` so the document controls reduced motion. |
-| `src/pages/Projects.jsx` | Project placeholder | Shared by the index and Home. |
-| `src/pages/ProjectDetail.jsx` | Project case study | Add. |
-| `src/pages/Blog.jsx` | Blog index | Share the published list and empty state with Home. |
-| `src/pages/BlogPost.jsx` | Blog detail | Use route params and not-found behavior. |
-| `src/pages/Guestbook.jsx` | Embedded guestbook | Supabase-backed in production, with a Vite-development-only local fallback. |
-| `src/pages/OwnerLogin.jsx` | Private owner access | Keep unlisted; authenticate by magic link and expose controls inline in Guestbook. |
-| `src/pages/Resume.jsx` | Resume route | Use public PDF or visitor-facing fallback. |
-| `src/pages/NotFound.jsx` | Application 404 | Keep as the manual-router catch-all, then move it into React Router. |
+| `src/pages/Projects.jsx` | Project index & Home panel | Renders published projects from `src/data/projects.js`, or the honest GitHub placeholder while empty. |
+| `src/pages/ProjectDetail.jsx` | Project case study | Renders `/projects/:slug` with structured case-study sections and missing-project fallback. |
+| `src/pages/Blog.jsx` | Blog index | Shares published list and empty state with Home via `Link`. |
+| `src/pages/BlogPost.jsx` | Blog detail | Uses `useParams`, filters `published`, and renders missing-post fallback. |
+| `src/pages/Guestbook.jsx` | Embedded guestbook | Lazily loaded Convex-backed guestbook with inline like Turnstile verification, per-entry reply drafts, captcha resets on failure, and validated dev localStorage fallback. |
+| `src/pages/OwnerLogin.jsx` | Private owner access | Lazily loaded unlisted route; authenticates by magic link and exposes controls inline in Guestbook. |
+| `src/pages/NotFound.jsx` | Application 404 | Catch-all route (`*`) in React Router using `<Link to="/">`. |
 | `src/pages/About.jsx` | Legacy brutalist page | Deleted after confirming no imports or links remained. |
-| `src/data/projects.js` | Former project data | Removed with the project screenshots. Restore only when real work is ready to publish. |
-| `src/data/posts.js` | Blog source data | Add real published content; the empty route is currently visible by explicit user choice. |
+| `src/data/projects.js` | Project source data | Empty array scaffold with `getPublishedProjects` and `findPublishedProject` ready for real projects. |
+| `src/data/posts.js` | Blog source data | Empty array with `getPublishedPosts` and `findPublishedPost`; route intentionally visible without filler. |
 | `src/data/socials.js` | Contact source data | Keep. |
-| `src/lib/guestbook.js` | Guestbook transformations | Keep pure row nesting and local preview helpers here. |
-| `src/lib/guestbookApi.js` | Guestbook API boundary | Keep Supabase Auth and RPC calls here. |
-| `src/lib/supabase.js` | Supabase client | Keep public environment configuration isolated here. |
-| `src/lib/viewCounter.js` | Counter adapter | Make provider-neutral and preserve valid zero values. |
-| `index.html` | Document metadata | Replace Vite title/favicon, remove redundant Inter import, add SEO/social metadata. |
+| `src/lib/guestbook.js` | Guestbook transformations | Pure row nesting, local preview helpers, and `parseStoredMessages` validation (covered by `guestbook.test.js`). |
+| `src/lib/guestbookApi.js` | Guestbook API | Fetch, anonymous sessions and owner links. |
+| `convex/` | Shared backend | Replaces the Supabase client and RPC layer. |
+| `src/lib/viewCounter.js` | Counter adapter | Provider-neutral Abacus helper with `parseViewCount` preserving valid zero values. |
+| `index.html` | Document metadata | Absolute `og:image`, Twitter card and favicon. Vite generates initial route tags and AppShell updates them on navigation. |
+| `.github/workflows/ci.yml` | Continuous integration | Runs `bun install --frozen-lockfile`, `bun test`, `bun run lint`, and `bun run build`. |
 | `public/staticwebapp.config.json` | Former deployment fallback | Deleted after migration to Cloudflare Pages built-in SPA fallback. |
 | `README.md` | Repository documentation | Vite template replaced with project setup and Cloudflare build details. |
 
@@ -51,20 +50,19 @@ src/pages/NotFound.jsx
 src/pages/OwnerLogin.jsx
 src/lib/api.js
 src/lib/guestbookApi.js
-src/lib/supabase.js
-supabase/migrations/202607120001_guestbook.sql
+convex/http.js
+convex/guestbook.js
 public/og-image.jpg
-public/catur-setyo-ragil-cv.pdf
 ```
 
 Names of public assets may change, but documentation and links must stay consistent.
 
-## Cleanup Candidates
+## Cleanup Completed
 
-Verify before removing:
-
-- manual route helper functions
-- manual Lenis anchor listeners
+- Removed manual pathname matching and custom click-handler helpers in favor of React Router `<Link>`.
+- Removed unused `framer-motion` dependency.
+- Removed `.guestbook-reply` dead CSS, duplicate `.work-action` declaration, production `console.assert` block in `src/lib/guestbook.js`, and git tracking of `.impeccable/live/config.json`.
+- Replaced 584 kB `public/profile/profile.png` with 200×200 `public/profile/profile.webp`.
 
 ## Refactor Order
 
@@ -73,7 +71,7 @@ Verify before removing:
 3. Add ScrollManager and correct Lenis integration.
 4. Fix metadata and deployment fallback.
 5. Add project slug/detail support.
-6. Fix Blog and Resume public behavior.
+6. Fix Blog public behavior.
 7. Replace guestbook prototype after backend choice.
 8. Remove verified legacy files and dependencies.
 9. Update status and documentation.

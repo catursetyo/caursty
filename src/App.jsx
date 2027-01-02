@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import Navbar from './components/layout/Navbar';
+import { Suspense } from 'react';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { lazyWithFallback } from './lib/lazyWithFallback';
+import { canonicalUrl } from './lib/publicRoutes';
 import SmoothScroller from './components/layout/SmoothScroller';
 import DataOverlay from './components/ui/DataOverlay';
 import Blog from './pages/Blog';
@@ -7,54 +9,70 @@ import BlogPost from './pages/BlogPost';
 import Contact from './pages/Contact';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
-import OwnerLogin from './pages/OwnerLogin';
+import ProjectDetail from './pages/ProjectDetail';
 import Projects from './pages/Projects';
-import Resume from './pages/Resume';
 
-function App() {
-  const [path, setPath] = useState(window.location.pathname);
+const Navbar = lazyWithFallback(() => import('./components/layout/Navbar'), () => (
+  <nav className="site-nav" aria-label="Primary navigation">
+    <Link className="soft-link" to="/">Home</Link>
+    <button type="button" onClick={() => window.location.reload()}>Reload navigation</button>
+  </nav>
+));
+const OwnerLogin = lazyWithFallback(() => import('./pages/OwnerLogin'), () => (
+  <section className="page-shell archive-page">
+    <h1 className="page-title">Owner login unavailable</h1>
+    <button className="command-button" type="button" onClick={() => window.location.reload()}>Reload page</button>
+  </section>
+));
 
-  const navigate = (nextPath) => {
-    if (nextPath === path) return;
-    window.history.pushState({}, '', nextPath);
-    setPath(nextPath);
-  };
-
-  useEffect(() => {
-    const onPopState = () => setPath(window.location.pathname);
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  useEffect(() => {
-    if (window.location.hash) return;
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [path]);
-
-  const page = getPage(path, navigate);
+export function AppShell() {
+  const { pathname } = useLocation();
+  const canonical = canonicalUrl(pathname);
+  const isHome = pathname === '/';
 
   return (
     <>
+      {canonical ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:url" content={canonical} />
+        </>
+      ) : <meta name="robots" content="noindex" />}
       <SmoothScroller />
-      <Navbar activePath={path} onNavigate={navigate} />
-      <DataOverlay hidden={path === '/'} />
+      {!isHome && (
+        <Suspense fallback={null}>
+          <Navbar />
+        </Suspense>
+      )}
+      {!isHome && <DataOverlay />}
 
       <main className="site-main">
-        {page}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:slug" element={<ProjectDetail />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route
+            path="/owner/login"
+            element={
+              <Suspense fallback={<section className="page-shell archive-page"><p className="muted">Loading...</p></section>}>
+                <OwnerLogin />
+              </Suspense>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
     </>
   );
 }
 
-function getPage(path, navigate) {
-  if (path === '/') return <Home onNavigate={navigate} />;
-  if (path === '/projects') return <Projects onNavigate={navigate} />;
-  if (path === '/blog') return <Blog onNavigate={navigate} />;
-  if (path.startsWith('/blog/')) return <BlogPost slug={path.replace('/blog/', '')} onNavigate={navigate} />;
-  if (path === '/contact') return <Contact />;
-  if (path === '/resume') return <Resume />;
-  if (path === '/owner/login') return <OwnerLogin onNavigate={navigate} />;
-  return <NotFound />;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
 }
-
-export default App;

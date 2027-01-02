@@ -11,7 +11,7 @@ export const credits = [
     title: 'tools & services',
     links: [
       ['Abacus', 'Visit counter', 'https://v2.jasoncameron.dev/abacus/'],
-      ['Supabase', 'Guestbook storage and sign-in', 'https://supabase.com/'],
+      ['Convex', 'Guestbook storage and sign-in', 'https://www.convex.dev/'],
       ['React', 'Interface components', 'https://react.dev/'],
       ['Three.js', '3D paper wall', 'https://threejs.org/'],
       ['Vite', 'Development server and builds', 'https://vite.dev/'],

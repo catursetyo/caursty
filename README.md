@@ -2,6 +2,8 @@
 
 Catur Setyo Ragil's personal portfolio, built with Vite and React and deployed on Cloudflare Pages.
 
+[Panduan migrasi ke Convex dan konfigurasi Cloudflare](docs/konfigurasi.md)
+
 ## Development
 
 ```bash
@@ -10,19 +12,19 @@ cp .env.example .env.local
 bun run dev
 ```
 
-The guestbook requires these public Supabase and Turnstile values:
+Leave the copied values empty for a browser-only development preview. Shared guestbook writes require these public Convex and Turnstile values:
 
 ```text
-VITE_SUPABASE_URL
-VITE_SUPABASE_PUBLISHABLE_KEY
+VITE_CONVEX_SITE_URL
 VITE_TURNSTILE_SITE_KEY
 ```
 
-The Turnstile secret key belongs only in Supabase Auth's CAPTCHA settings. Never add it to a `VITE_*` variable. Apply all SQL migrations in filename order before deploying the frontend.
+Keep Turnstile and Resend secrets in Convex. Use the HTTP Actions URL ending in `.convex.site`. Follow the migration checklist before switching the site. Deploy Convex functions separately from the Pages frontend.
 
 ## Verification
 
 ```bash
+bun test
 bun run lint
 bun run build
 ```

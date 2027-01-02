@@ -1,14 +1,22 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wordmark from '../components/ui/Wordmark';
 import { credits } from '../data/credits';
-import { sections } from '../data/sections';
+import { sectionFromHash, sections } from '../data/sections';
 import { socials } from '../data/socials';
+import { lazyWithFallback } from '../lib/lazyWithFallback';
 import { getSiteViews } from '../lib/viewCounter';
 import { PostList } from './Blog';
 import { SocialLinks } from './Contact';
-import Guestbook from './Guestbook';
 import { ProjectPlaceholder } from './Projects';
+
+const Guestbook = lazyWithFallback(() => import('./Guestbook'), () => (
+  <p className="guestbook-state" role="status">
+    Guestbook could not load.{' '}
+    <button type="button" className="soft-link" onClick={() => window.location.reload()}>Reload page</button>
+  </p>
+));
 
 const skills = [
   ['JavaScript', '/icons/js.svg'],
@@ -31,7 +39,7 @@ function About() {
   return (
     <>
       <div className="about-lockup">
-        <img src="/profile/profile.png" alt="Catur Setyo Ragil" width="100" height="100" loading="lazy" />
+        <img src="/profile/profile.webp" alt="Catur Setyo Ragil" width="80" height="80" loading="lazy" />
         <div>
           <p className="about-intro">hey, i'm</p>
           <p className="about-name">caur.</p>
@@ -98,12 +106,6 @@ function Credits() {
   );
 }
 
-function currentSection() {
-  const hash = window.location.hash.slice(1);
-  if (hash === 'work') return 'projects';
-  return sections.find(({ id }) => id === hash)?.id;
-}
-
 function HomeHero({ active, entered, onEnter, views }) {
   const firstLink = useRef(null);
   const hero = useRef(null);
@@ -145,9 +147,10 @@ function HomeHero({ active, entered, onEnter, views }) {
     };
   }, [showWall]);
 
+  const paused = Boolean(active);
   useEffect(() => {
-    animation.current?.setPaused(Boolean(active));
-  }, [active]);
+    animation.current?.setPaused(paused);
+  }, [paused]);
 
   function enter() {
     onEnter();
@@ -208,16 +211,17 @@ function HomeHero({ active, entered, onEnter, views }) {
 
         <nav data-lenis-prevent="" id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
           {sections.map(({ id, label }, index) => (
-            <a
+            <Link
               key={id}
               ref={index === 0 ? firstLink : null}
+              data-section={id}
               aria-controls={`${id}-panel`}
               aria-expanded={active === id}
               style={{ '--order': index }}
-              href={`#${id}`}
+              to={`#${id}`}
             >
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
           <p className="home-role" style={{ '--order': sections.length }}>
             IT student · backend&nbsp;developer · AI&nbsp;engineer
@@ -235,56 +239,53 @@ function HomeHero({ active, entered, onEnter, views }) {
   );
 }
 
-export default function Home({ onNavigate }) {
+export default function Home() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [views, setViews] = useState(null);
-  const [active, setActive] = useState(() =>
-    performance.getEntriesByType('navigation')[0]?.type === 'reload' ? undefined : currentSection()
-  );
-  const [entered, setEntered] = useState(Boolean(active));
+  const active = sectionFromHash(location.hash);
+  const [entered, setEntered] = useState(() => Boolean(active));
+  if (active && !entered) setEntered(true);
+  const [guestbookLoaded, setGuestbookLoaded] = useState(() => active === 'guestbook');
+  if (active === 'guestbook' && !guestbookLoaded) setGuestbookLoaded(true);
   const closeLink = useRef(null);
   const lastSection = useRef(null);
 
   useEffect(() => {
-    if (!entered && (currentSection() || window.location.hash === '#home')) {
-      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-    }
-  }, [entered]);
-
-  useEffect(() => {
     getSiteViews().then(({ count }) => setViews(count));
-    function update() {
-      setEntered(true);
-      setActive(currentSection());
-    }
-    window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
   }, []);
 
   useLayoutEffect(() => {
     if (!active) {
-      if (lastSection.current) {
-        document.querySelector(`#home-menu a[href="#${lastSection.current}"]`)?.focus({ preventScroll: true });
+      if (lastSection.current && entered) {
+        document.querySelector(`#home-menu a[data-section="${lastSection.current}"]`)?.focus({ preventScroll: true });
       }
       return;
     }
     lastSection.current = active;
     document.getElementById(`${active}-panel`).scrollTop = 0;
-    closeLink.current.focus({ preventScroll: true });
+    closeLink.current?.focus({ preventScroll: true });
 
     function closeOnEscape(event) {
-      if (event.key === 'Escape') window.location.hash = 'home';
+      if (event.key === 'Escape') {
+        navigate('#home');
+      }
     }
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [active]);
+  }, [active, entered, navigate]);
 
   const content = {
     about: <About />,
     projects: <ProjectPlaceholder />,
     experience: <Experience />,
     achievements: <p className="about-copy">No achievements published yet.</p>,
-    blog: <PostList onNavigate={onNavigate} />,
-    guestbook: <Guestbook embedded />,
+    blog: <PostList />,
+    guestbook: guestbookLoaded ? (
+      <Suspense fallback={<p className="guestbook-state">Loading guestbook...</p>}>
+        <Guestbook embedded />
+      </Suspense>
+    ) : null,
     contact: <SocialLinks />,
     credits: <Credits />,
   };
@@ -310,9 +311,13 @@ export default function Home({ onNavigate }) {
                 </p>
                 <h2 id={`${id}-title`}>{label}</h2>
               </div>
-              <a ref={active === id ? closeLink : null} href="#home" aria-label={`Close ${label}`}>
+              <Link
+                ref={active === id ? closeLink : null}
+                to="#home"
+                aria-label={`Close ${label}`}
+              >
                 <X aria-hidden="true" size={21} />
-              </a>
+              </Link>
             </header>
             <div className="panel-body">{content[id]}</div>
           </section>

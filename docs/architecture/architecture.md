@@ -6,16 +6,13 @@ Keep:
 
 - Vite.
 - React.
+- React Router (`react-router-dom`).
 - Tailwind CSS.
-- Framer Motion.
-- Lenis.
+- Lenis (dynamically imported on internal routes when reduced motion is off).
 - Lucide React.
-- Space Grotesk through `@fontsource`.
-- Supabase JS for guestbook Auth and RPC calls.
-
-Approved addition:
-
-- `react-router-dom` for route matching, navigation, parameters, not-found handling, and link semantics.
+- Space Grotesk and approved local families through `@fontsource`.
+- Convex backend with a fetch-based HTTP client in the lazy guestbook and owner modules.
+- Three.js (dynamically imported for the 3D hero background only).
 
 Do not migrate to Next.js for this redesign.
 
@@ -49,7 +46,6 @@ src/
     ProjectDetail.jsx
     Blog.jsx
     BlogPost.jsx
-    Resume.jsx
     Contact.jsx
     NotFound.jsx
     OwnerLogin.jsx
@@ -71,7 +67,6 @@ Example target:
     <Route path="/projects/:slug" element={<ProjectDetail />} />
     <Route path="/blog" element={<Blog />} />
     <Route path="/blog/:slug" element={<BlogPost />} />
-    <Route path="/resume" element={<Resume />} />
     <Route path="/contact" element={<Contact />} />
     <Route path="*" element={<NotFound />} />
   </Route>
@@ -91,14 +86,13 @@ Rules:
 
 Homepage:
 
-- Hero section navigation may jump to same-page sections.
-- Fixed top navigation may be hidden or visually reduced in the first viewport.
-- It may appear after scrolling beyond the hero.
+- Uses the single-viewport menu to open hash-driven section panels (`/#<section>`) in place.
+- Does not render or load the fixed top navigation; the outer homepage viewport does not scroll.
 
 Internal pages:
 
-- Show navigation immediately.
-- Active state must cover nested routes such as `/blog/:slug`.
+- Lazy-load and show the fixed top navigation immediately.
+- Active state must cover nested routes such as `/projects/:slug` and `/blog/:slug`.
 - Provide a reliable way back to Home and the route index.
 
 ## Scrolling
@@ -107,21 +101,18 @@ Lenis is enhancement, not a requirement for content access.
 
 Rules:
 
-- Use currently supported Lenis options.
-- Prefer `autoRaf` over unmanaged RAF.
-- Destroy the Lenis instance during cleanup.
-- Do not register duplicate anchor handlers.
-- Disable Lenis for `prefers-reduced-motion`.
-- Coordinate route scroll reset or restoration through one component.
-- Test hash navigation with Lenis enabled and disabled.
-- Do not mix `window.scrollTo` and Lenis scroll calls without an explicit reason.
+- Disable Lenis on `/` (single-viewport homepage with internal panel scrolling).
+- Dynamically import Lenis on internal routes only when `prefers-reduced-motion` is not active.
+- Use `autoRaf: true` instead of an unmanaged RAF loop.
+- Destroy the Lenis instance during cleanup or when reduced motion turns on.
+- Coordinate route scroll reset and hash scrolling exclusively through `SmoothScroller`.
+- Do not mix `window.scrollTo` and active Lenis scroll calls.
 
 ## Motion
 
-- Framer Motion is for page or element transitions that improve hierarchy.
-- Avoid wrapping every section in animation.
-- The first hero reveal runs once.
-- Reduced-motion mode removes nonessential movement.
+- Use CSS transitions and SVG/WebGL hero motion sparingly to orient rather than hide content.
+- The first hero entry wave runs once on normal entry.
+- Reduced-motion mode removes nonessential movement and skips loading Three.js and Lenis.
 - Content must be present in the document without waiting for animation.
 
 ## State
@@ -158,7 +149,7 @@ If the content shape becomes cumbersome, TypeScript migration may be considered 
 
 Use one small API client layer for external requests.
 
-The guestbook boundary is `src/lib/guestbookApi.js`. It uses anonymous Auth for visitors, magic-link Auth for the single owner, and database RPC functions for every read or write. Public Supabase URL and publishable key may be exposed; secret and service-role keys may not.
+The guestbook boundary is `src/lib/guestbookApi.js`. It calls the Convex HTTP endpoint. Internal functions verify sessions, authorize owner actions and handle persistence. Server secrets stay in Convex.
 
 Each request must expose:
 
@@ -178,7 +169,6 @@ Frontend environment variables may contain public endpoints, not secrets.
 - Counter error: hide or neutral placeholder.
 - Guestbook read error: explanatory unavailable state.
 - Guestbook write error: keep user input and show retry.
-- Resume missing: visitor-facing fallback.
 
 ## Preloader
 

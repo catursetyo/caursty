@@ -1,6 +1,6 @@
 # AI Agent Guide
 
-This repository contains Catur Setyo Ragil's personal portfolio. The current redesign lives on the `v2-redesign` branch and targets a cinematic, image-led personal archive inspired by the mood and layout rhythm of akryst.moe without copying its identity, assets, source code, or exact composition.
+This repository contains Catur Setyo Ragil's personal portfolio. The current work lives on the `dev` branch and targets a cinematic, image-led personal archive inspired by the mood and layout rhythm of akryst.moe without copying its identity, assets, source code, or exact composition.
 
 This file is the first instruction source for every AI coding agent working in the repository.
 
@@ -76,8 +76,7 @@ After resolving a conflict, update the stale document in the same change.
 
 ### Technical
 
-- Keep Vite, React, Tailwind CSS, Framer Motion, Lenis, Lucide React, and Space Grotesk.
-- React Router is approved for the routing refactor.
+- Keep Vite, React, React Router, Tailwind CSS, Lenis, Lucide React, and Space Grotesk.
 - Do not migrate to Next.js for this redesign.
 - Do not add a UI kit, GSAP, a CMS, an account system, or a full admin panel in V1. Three.js is approved only for the 3D hero background.
 - Do not place secrets in frontend environment variables.
@@ -101,7 +100,7 @@ Work in this order unless the user explicitly changes it:
 2. Routing, metadata, SPA fallback, and navigation correctness.
 3. Original hero asset and responsive visual shell.
 4. Featured project and project case studies.
-5. Resume and contact readiness.
+5. Contact readiness.
 6. Blog content or a deliberate hidden/empty state.
 7. Guestbook persistence.
 8. View counter.
@@ -188,37 +187,37 @@ Target routes:
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Long-scroll homepage. |
-| `/projects` | Project index. |
+| `/` | Single-viewport homepage with menu-driven hash panels. |
+| `/projects` | Project index (or honest placeholder while projects are unpublished). |
 | `/projects/:slug` | Project case study. |
 | `/blog` | Blog index or honest empty state. |
 | `/blog/:slug` | Blog article. |
-| `/resume` | Resume redirect or public fallback. |
-| `/contact` | Optional contact route if the homepage section is insufficient. |
+| `/contact` | Optional contact route if the homepage panel is insufficient. |
+| `/owner/login` | Unlisted magic-link login for guestbook owner controls. |
 | `*` | Not-found page. |
 
 Rules:
 
-- Use React Router after the routing refactor.
+- Use React Router (`BrowserRouter`, `Routes`, `Route`, `Link`).
 - Use route-aware links for internal navigation.
-- Preserve modifier-click, open-in-new-tab, and browser history behavior.
+- Preserve modifier-click, middle-click, open-in-new-tab, and browser history behavior.
 - Provide a real not-found route.
 - Configure the deployment platform to serve `index.html` for SPA routes.
-- Reset or restore scroll intentionally on route changes.
-- Home hash links must work with and without Lenis.
+- Reset or restore scroll intentionally on internal route changes (Lenis is disabled on the single-viewport homepage).
+- Hash links must work with and without Lenis.
 
 ## 8. Content Rules
 
 ### Homepage
 
-The homepage should contain:
+The homepage follows `docs/decisions/007-static-landing.md` and `docs/features/homepage.md`:
 
-1. Full-viewport hero.
-2. Identity and compact navigation.
-3. About and social links.
-4. Compact repository-format project list linking to the full project archive.
-5. Guestbook only after persistence is ready, or clearly labeled as unavailable/demo.
-6. Footer metadata.
+1. Single-viewport opening screen with the wordmark, signature, location, email, visit count, and continue prompt.
+2. Eight-item menu opening in-place panels (`/#about`, `/#projects`, `/#experience`, `/#achievements`, `/#blog`, `/#guestbook`, `/#contact`, `/#credits`).
+3. About panel with avatar, summary, stack icons, and social links.
+4. Projects panel linking to case studies when published, or an honest GitHub placeholder until real entries are ready.
+5. Guestbook panel lazily loaded with shared persistence, or clearly labeled as unavailable/dev-local.
+6. Compact corner metadata without scrolling the outer homepage viewport.
 
 ### Projects
 
@@ -240,12 +239,6 @@ Do not use generic marketing copy when concrete details are available.
 - Do not generate filler articles.
 - Prefer case studies, technical notes, or competition write-ups based on real work.
 
-### Resume
-
-- Prefer a versioned PDF in `public/`.
-- The route must not expose developer instructions to visitors.
-- A missing resume must show a public-facing fallback and contact option.
-
 ## 9. Accessibility and Motion Rules
 
 - All interactive controls require visible focus.
@@ -263,8 +256,8 @@ Do not use generic marketing copy when concrete details are available.
 - Prefer AVIF or WebP for large images.
 - Define image width, height, or aspect ratio.
 - Lazy-load below-the-fold images.
-- Hero video may autoplay only when muted, inline, audio-free, optimized, and backed by a still poster.
-- Do not render or download hero video for reduced-motion users.
+- Load the 3D hero renderer dynamically only on Home when motion is enabled and WebGL2 is available; fall back to the static WebP otherwise.
+- Do not download or initialize the 3D hero renderer or Lenis for reduced-motion users.
 - Avoid per-second rerenders when minute-level updates are sufficient.
 - Avoid blocking preloaders on every route or every visit.
 - Remove unused packages and imports only after verifying they are unused.

@@ -1,6 +1,6 @@
 # Portfolio Redesign Documentation
 
-This directory contains the product, architecture, design, feature, and quality rules for the `v2-redesign` branch.
+This directory contains the product, architecture, design, feature, and quality rules for the portfolio (currently developed on the `dev` branch).
 
 Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 
@@ -17,17 +17,18 @@ Start with the repository-level `AGENTS.md`, then read `STATUS.md`.
 | Area | File | Purpose |
 | --- | --- | --- |
 | Status | [`STATUS.md`](STATUS.md) | Current implementation state, gaps, next priorities, and blockers. |
+| Deployment | [Convex migration](konfigurasi.md) | Guestbook transfer, verification and rollback. |
 | Product | [`product/project_rules.md`](product/project_rules.md) | Scope, audience, content truth, priorities, and non-goals. |
 | Product | [`product/system_overview.md`](product/system_overview.md) | Current and target application shape, routes, and data. |
 | Architecture | [`architecture/architecture.md`](architecture/architecture.md) | Frontend structure, routing, data boundaries, scrolling, and deployment. |
 | Architecture | [`architecture/backend.md`](architecture/backend.md) | Minimal backend contract for guestbook and optional counter. |
 | Architecture | [`architecture/refactor_mapping.md`](architecture/refactor_mapping.md) | Current-file to target-file migration map. |
-| Audit | [`audit/current_state.md`](audit/current_state.md) | Audit of the reviewed `v2-redesign` snapshot. |
+| Audit | [`audit/current_state.md`](audit/current_state.md) | Audit of the current `dev` snapshot. |
 | Design | [`design/design_system.md`](design/design_system.md) | Brand, color, typography, layout, imagery, glass, motion, and responsive rules. |
 | Dependencies | [`dependencies/dependency_rules.md`](dependencies/dependency_rules.md) | Allowed, approved, discouraged, and removable dependencies. |
+| Features | [`features/homepage.md`](features/homepage.md) | Opening screen, single-viewport menu, panels, and Three.js hero behavior. |
 | Features | [`features/blog.md`](features/blog.md) | Blog content and route behavior. |
 | Features | [`features/guestbook.md`](features/guestbook.md) | Guestbook behavior, validation, persistence, owner controls, and UI. |
-| Features | [`features/resume.md`](features/resume.md) | Resume route and fallback behavior. |
 | Features | [`features/view_counter.md`](features/view_counter.md) | Provider-neutral counter contract and graceful failure. |
 | Implementation | [`implementation/roadmap.md`](implementation/roadmap.md) | Ordered phases and phase acceptance criteria. |
 | Quality | [`quality/code_quality.md`](quality/code_quality.md) | Code, accessibility, performance, security, and verification requirements. |
@@ -58,10 +59,8 @@ Resolve the conflict and update the stale document in the same change.
 
 ## Important Correction
 
-The old file name `architecture/refractor_mapping.md` was a typo. The canonical path is now:
+The old file name `architecture/refractor_mapping.md` was a typo and has been removed. The canonical path is now:
 
 ```text
 docs/architecture/refactor_mapping.md
 ```
-
-Delete the old file after the replacement is committed.

@@ -54,6 +54,79 @@ export function nestEntries(rows) {
     }));
 }
 
+export function parseStoredMessages(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return initialMessages;
+    return parsed
+      .map((item) => sanitizeStoredEntry(item, true))
+      .filter(Boolean);
+  } catch {
+    return initialMessages;
+  }
+}
+
+function sanitizeStoredEntry(item, includeReplies) {
+  if (!item || typeof item !== 'object') return null;
+  if (typeof item.id !== 'string' || !item.id.trim() || typeof item.message !== 'string') return null;
+
+  const entry = {
+    id: item.id,
+    name: typeof item.name === 'string' && item.name.trim() ? item.name : 'anonymous',
+    message: item.message,
+    createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+    authorRole: item.authorRole === 'owner' ? 'owner' : 'visitor',
+    likes: Number.isFinite(item.likes) && item.likes >= 0 ? item.likes : 0,
+    liked: Boolean(item.liked),
+    ownerLiked: Boolean(item.ownerLiked),
+  };
+
+  if (includeReplies) {
+    entry.replies = Array.isArray(item.replies)
+      ? item.replies.map((reply) => sanitizeStoredEntry(reply, false)).filter(Boolean)
+      : [];
+  }
+
+  return entry;
+}
+
+export async function runRemoteAction(busyRef, id, setBusyId, setStatus, {
+  mutate,
+  onMutated,
+  reload,
+  successStatus = '',
+  reloadErrorStatus,
+  onError,
+  onFinally,
+}) {
+  if (busyRef.current) return false;
+  busyRef.current = true;
+  setBusyId(id);
+  setStatus('');
+
+  let mutated = false;
+  let reloaded = false;
+  try {
+    await mutate();
+    mutated = true;
+    onMutated?.();
+    await reload();
+    reloaded = true;
+    if (successStatus) setStatus(successStatus);
+    return true;
+  } catch (error) {
+    setStatus(mutated ? reloadErrorStatus : onError(error));
+    return false;
+  } finally {
+    try {
+      await onFinally?.({ mutated, reloaded });
+    } finally {
+      busyRef.current = false;
+      setBusyId('');
+    }
+  }
+}
+
 function withToggledLike(item) {
   return {
     ...item,
@@ -64,17 +137,4 @@ function withToggledLike(item) {
 
 function sanitize(value, max) {
   return String(value ?? '').trim().slice(0, max);
-}
-
-if (globalThis.process?.argv?.[1]?.endsWith('guestbook.js')) {
-  const seed = addMessage([], { name: 'x', message: 'hello' });
-  const once = toggleLike(seed, seed[0].id);
-  console.assert(once[0].liked === true && once[0].likes === 1, 'message like toggles on');
-  const twice = toggleLike(once, 'm1');
-  console.assert(twice[0].liked === true && twice[0].likes === 1, 'unknown like is ignored');
-  const nested = nestEntries([
-    { id: 'reply', parent_id: 'parent', author_name: 'caur', body: 'reply', created_at: '2026-07-12T01:00:00Z' },
-    { id: 'parent', parent_id: null, author_name: 'visitor', body: 'hello', created_at: '2026-07-12T00:00:00Z' },
-  ]);
-  console.assert(nested[0].replies[0].id === 'reply', 'remote replies are nested under their parent');
 }

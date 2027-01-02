@@ -2,6 +2,8 @@
 
 Status: Accepted; production verification pending
 
+Provider decision superseded by [ADR 008](008-convex.md). The original decision below records the pre-migration design.
+
 ## Context
 
 The current guestbook stores messages, replies, and likes in `localStorage`. That behavior is useful for UI prototyping but each visitor sees separate data.

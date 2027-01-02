@@ -25,7 +25,7 @@ When switching panels, the outgoing panel becomes inert immediately and fades ou
 
 Each panel supports Back, Forward and opening in a new tab. Focus moves to its close link. Closing or pressing Escape returns focus to the corresponding menu link. Reduced motion skips transitions.
 
-Direct visits to `/projects`, `/blog`, `/contact` and `/resume` remain supported. Resume is no longer part of navigation.
+Direct visits to `/projects`, `/blog` and `/contact` remain supported.
 
 ## Hero background and motion
 

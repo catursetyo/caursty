@@ -8,7 +8,7 @@
 - Corrected product positioning and implementation priorities.
 - Corrected current-state audit.
 - Approved React Router based on the current route complexity.
-- Corrected Lenis, reduced-motion, route, metadata, resume, Blog, guestbook, and counter guidance.
+- Corrected Lenis, reduced-motion, route, metadata, Blog, guestbook, and counter guidance.
 - Added objective acceptance criteria.
 - Added mandatory agent completion report.
 - Added decision records.
@@ -32,7 +32,7 @@ docs/architecture/refactor_mapping.md
 
 ## Existing Files Not Rewritten in This Package
 
-The current feature-specific behavior is covered for Blog, Guestbook, Resume, and View Counter. Other source-code files are intentionally not modified by this documentation package.
+The current feature-specific behavior is covered for Blog, Guestbook, and View Counter. Other source-code files are intentionally not modified by this documentation package.
 
 ## Recommended Commit
 

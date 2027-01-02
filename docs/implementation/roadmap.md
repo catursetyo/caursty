@@ -48,7 +48,7 @@ Acceptance:
 Tasks:
 
 - Lock usage of `caursty`, `Catur Setyo Ragil`, and `Catur/caur`.
-- Add an original hero poster and optimized video sources.
+- Add the lazy Three.js hero background with a static WebP fallback.
 - Tune overlay and crop for desktop/mobile.
 - Refine hero hierarchy and navigation visibility.
 - Fix ambient Surabaya time.
@@ -57,7 +57,7 @@ Tasks:
 Acceptance:
 
 - Hero is readable at 360px, 768px, 1440px.
-- Hero video and poster share a defined focal point.
+- Three.js hero and WebP fallback share a defined focal point.
 - No horizontal overflow.
 - The design is recognizably original.
 - Preloader does not block repeat visits or reduced-motion users.
@@ -80,19 +80,16 @@ Acceptance:
 - All links are verified.
 - Team/personal contribution is explicit.
 
-## Phase 4 — Resume, Contact, and Blog
+## Phase 4 — Contact and Blog
 
 Tasks:
 
-- Add the real CV file or URL.
-- Replace developer-facing resume fallback.
 - Verify contact links.
 - Publish one useful article; Blog remains visible and empty until then by explicit user choice.
 - Add intentional Blog empty state.
 
 Acceptance:
 
-- Resume works on direct load.
 - Contact method works.
 - Blog is not an unexplained empty grid.
 - Unknown post slug is handled.

@@ -2,43 +2,55 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Heart, LogOut, MessageCircle, Send, Trash2 } from 'lucide-react';
 import {
   fetchGuestbook,
-  isSupabaseConfigured,
-  moderateGuestbookEntry,
+  hasGuestbookSession,
+  isGuestbookConfigured,
+  isTurnstileConfigured,
+  deleteGuestbookEntry,
   signOutOwner,
   submitGuestbookMessage,
   submitOwnerReply,
   toggleRemoteLike,
 } from '../lib/guestbookApi';
-import { addMessage, initialMessages, toggleLike } from '../lib/guestbook';
+import { addMessage, parseStoredMessages, runRemoteAction, toggleLike } from '../lib/guestbook';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
 const STORAGE_KEY = 'caur_guestbook';
 const dateFormatter = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
 export default function Guestbook({ embedded = false }) {
-  const remote = isSupabaseConfigured;
+  const remote = isGuestbookConfigured;
   const localPreview = !remote && import.meta.env.DEV;
   const sectionRef = useRef(null);
+  const busyRef = useRef(false);
   const [messages, setMessages] = useState(() => (localPreview ? readMessages() : []));
   const [form, setForm] = useState({ name: '', message: '' });
   const [replyTo, setReplyTo] = useState(null);
-  const [reply, setReply] = useState('');
+  const [replyDrafts, setReplyDrafts] = useState({});
+  const [pendingLikeId, setPendingLikeId] = useState(null);
   const [status, setStatus] = useState('');
   const [composerOpen, setComposerOpen] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [hasSession, setHasSession] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
-  const [nearby, setNearby] = useState(() => !embedded || !('IntersectionObserver' in window));
+  const [nearby, setNearby] = useState(() => !embedded || typeof window === 'undefined' || !('IntersectionObserver' in window));
   const [loading, setLoading] = useState(remote);
   const [unavailable, setUnavailable] = useState(!remote && !localPreview);
   const [busyId, setBusyId] = useState('');
+  const [accessFailed, setAccessFailed] = useState(false);
+  const readOnly = remote && (accessFailed || (!hasSession && !isTurnstileConfigured));
 
-  useEffect(() => {
-    if (!localPreview) return;
-    // ponytail: local demo fallback until Supabase credentials are configured.
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-  }, [localPreview, messages]);
+  function savePreview(next) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setStatus('Browser storage unavailable. Changes could not be saved.');
+      return false;
+    }
+    setMessages(next);
+    setStatus('Saved in this browser only.');
+    return true;
+  }
 
   useEffect(() => {
     if (nearby) return undefined;
@@ -51,6 +63,14 @@ export default function Guestbook({ embedded = false }) {
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, [nearby]);
+
+  function applyRemoteState(result) {
+    setMessages(result.messages);
+    setAccessFailed(result.accessFailed);
+    setIsOwner(result.isOwner);
+    setHasSession(result.hasSession);
+    setUnavailable(false);
+  }
 
   useEffect(() => {
     if (!remote || !nearby) return undefined;
@@ -73,13 +93,6 @@ export default function Guestbook({ embedded = false }) {
     };
   }, [remote, nearby]);
 
-  function applyRemoteState(result) {
-    setMessages(result.messages);
-    setIsOwner(result.isOwner);
-    setHasSession(result.hasSession);
-    setUnavailable(false);
-  }
-
   async function reloadRemote() {
     applyRemoteState(await fetchGuestbook());
   }
@@ -91,100 +104,157 @@ export default function Guestbook({ embedded = false }) {
 
   async function handleMessageSubmit(event) {
     event.preventDefault();
-    if (remote && !hasSession && !captchaToken) {
-      setStatus('Complete the spam verification before sending a message.');
+    if (busyRef.current) return;
+
+    const trimmedName = form.name.trim();
+    const trimmedMessage = form.message.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 40 || !trimmedMessage || trimmedMessage.length > 280) {
+      setStatus('Please check the name and message length.');
       return;
     }
 
-    setBusyId('message');
-    setStatus('');
-
-    try {
-      if (remote) {
-        await submitGuestbookMessage(form, captchaToken);
-        await reloadRemote();
-        resetCaptcha();
-        setStatus('Message published.');
-      } else {
-        setMessages((items) => addMessage(items, form));
-        setStatus('Message saved in this browser.');
-      }
+    if (!remote) {
+      if (!savePreview(addMessage(messages, { name: trimmedName, message: trimmedMessage }))) return;
       setForm({ name: '', message: '' });
       setComposerOpen(false);
-    } catch (error) {
-      setStatus(getGuestbookError(error, 'Message could not be submitted. Please retry.'));
-    } finally {
-      setBusyId('');
-    }
-  }
-
-  async function handleLike(entryId) {
-    if (!remote) {
-      setMessages((items) => toggleLike(items, entryId));
       return;
     }
 
     if (!hasSession && !captchaToken) {
-      setComposerOpen(true);
-      setStatus('Complete the spam verification in the message form, then try liking again.');
+      setStatus('Complete the spam verification before sending a message.');
       return;
     }
 
-    setBusyId(`like:${entryId}`);
-    try {
-      await toggleRemoteLike(entryId, captchaToken);
-      await reloadRemote();
-      resetCaptcha();
-    } catch {
-      setStatus('Like could not be updated. Please retry.');
-    } finally {
-      setBusyId('');
+    const usedCaptcha = !hasSession && Boolean(captchaToken);
+    await runRemoteAction(busyRef, 'message', setBusyId, setStatus, {
+      mutate: () => submitGuestbookMessage({ name: trimmedName, message: trimmedMessage }, captchaToken),
+      onMutated: () => {
+        setForm({ name: '', message: '' });
+        setComposerOpen(false);
+      },
+      reload: reloadRemote,
+      successStatus: 'Message published.',
+      reloadErrorStatus: 'Message published. Refresh to reload messages.',
+      onError: (error) => {
+        if (error?.code === 'captcha_required') {
+          setHasSession(false);
+          setIsOwner(false);
+        }
+        return getGuestbookError(error, 'Message could not be submitted. Please retry.');
+      },
+      onFinally: async ({ reloaded }) => {
+        if (!usedCaptcha) return;
+        resetCaptcha();
+        if (!reloaded && (await hasGuestbookSession())) setHasSession(true);
+      },
+    });
+  }
+
+  async function submitLike(entryId, token) {
+    const usedCaptcha = remote && !hasSession && Boolean(token);
+    await runRemoteAction(busyRef, `like:${entryId}`, setBusyId, setStatus, {
+      mutate: () => toggleRemoteLike(entryId, token),
+      reload: reloadRemote,
+      reloadErrorStatus: 'Like updated. Refresh to reload counts.',
+      onError: (error) => {
+        if (error?.code === 'captcha_required') {
+          setHasSession(false);
+          setIsOwner(false);
+          setPendingLikeId(entryId);
+        }
+        return getGuestbookError(error, 'Like could not be updated. Please retry.', 'Please wait a moment before updating this like.');
+      },
+      onFinally: async ({ reloaded }) => {
+        if (!usedCaptcha) return;
+        resetCaptcha();
+        if (!reloaded && (await hasGuestbookSession())) setHasSession(true);
+      },
+    });
+  }
+
+  async function handleLike(entryId) {
+    if (busyRef.current) return;
+    if (!remote) {
+      savePreview(toggleLike(messages, entryId));
+      return;
     }
+
+    if (!hasSession && !captchaToken) {
+      const next = pendingLikeId === entryId ? null : entryId;
+      setPendingLikeId(next);
+      setStatus(next ? 'Complete the spam verification to like this message.' : '');
+      return;
+    }
+
+    await submitLike(entryId, captchaToken);
+  }
+
+  function handleLikeVerify(token) {
+    if (!token || !pendingLikeId || busyRef.current) return;
+    const targetId = pendingLikeId;
+    setPendingLikeId(null);
+    submitLike(targetId, token);
   }
 
   async function handleReplySubmit(event, entryId) {
     event.preventDefault();
-    setBusyId(`reply:${entryId}`);
-    setStatus('');
-
-    try {
-      await submitOwnerReply(entryId, reply);
-      setReply('');
-      setReplyTo(null);
-      await reloadRemote();
-      setStatus('Reply published.');
-    } catch {
-      setStatus('Reply could not be published. Please retry.');
-    } finally {
-      setBusyId('');
+    if (busyRef.current) return;
+    const draft = (replyDrafts[entryId] ?? '').trim();
+    if (!draft || draft.length > 220) {
+      setStatus('Reply must contain 1 to 220 characters.');
+      return;
     }
+
+    await runRemoteAction(busyRef, `reply:${entryId}`, setBusyId, setStatus, {
+      mutate: () => submitOwnerReply(entryId, draft),
+      onMutated: () => {
+        setReplyDrafts((drafts) => {
+          const next = { ...drafts };
+          delete next[entryId];
+          return next;
+        });
+        setReplyTo(null);
+      },
+      reload: reloadRemote,
+      successStatus: 'Reply published.',
+      reloadErrorStatus: 'Reply published. Refresh to reload messages.',
+      onError: () => 'Reply could not be published. Please retry.',
+    });
   }
 
   async function handleDelete(entryId) {
-    setBusyId(`delete:${entryId}`);
-    try {
-      await moderateGuestbookEntry(entryId, 'delete');
-      await reloadRemote();
-      setStatus('Message deleted.');
-    } catch {
-      setStatus('Message could not be deleted. Please retry.');
-    } finally {
-      setBusyId('');
-    }
+    await runRemoteAction(busyRef, `delete:${entryId}`, setBusyId, setStatus, {
+      mutate: () => deleteGuestbookEntry(entryId),
+      onMutated: () => {
+        setReplyTo((current) => (current === entryId ? null : current));
+        setReplyDrafts((drafts) => {
+          if (!(entryId in drafts)) return drafts;
+          const next = { ...drafts };
+          delete next[entryId];
+          return next;
+        });
+      },
+      reload: reloadRemote,
+      successStatus: 'Message deleted.',
+      reloadErrorStatus: 'Message deleted. Refresh to reload messages.',
+      onError: () => 'Message could not be deleted. Please retry.',
+    });
   }
 
   async function handleOwnerSignOut() {
-    setBusyId('signout');
-    try {
-      await signOutOwner();
-      setIsOwner(false);
-      await reloadRemote();
-      setStatus('Owner session ended.');
-    } catch {
-      setStatus('Could not sign out. Please retry.');
-    } finally {
-      setBusyId('');
-    }
+    await runRemoteAction(busyRef, 'signout', setBusyId, setStatus, {
+      mutate: signOutOwner,
+      onMutated: () => {
+        setIsOwner(false);
+        setHasSession(false);
+        setReplyTo(null);
+        setPendingLikeId(null);
+      },
+      reload: reloadRemote,
+      successStatus: 'Owner session ended.',
+      reloadErrorStatus: 'Owner session ended. Refresh to reload messages.',
+      onError: () => 'Could not sign out. Please retry.',
+    });
   }
 
   return (
@@ -198,12 +268,14 @@ export default function Guestbook({ embedded = false }) {
       {isOwner && (
         <div className="guestbook-owner-session">
           <span>owner session</span>
-          <button className="guestbook-text-button soft-link" type="button" onClick={handleOwnerSignOut} disabled={busyId === 'signout'}>
+          <button className="guestbook-text-button soft-link" type="button" onClick={handleOwnerSignOut} disabled={Boolean(busyId)}>
             <LogOut aria-hidden="true" /> logout
           </button>
         </div>
       )}
 
+      {localPreview && <p className="guestbook-state">Local preview · only visible in this browser.</p>}
+      {!loading && !unavailable && readOnly && <p className="guestbook-state">Read only. Posting and likes are temporarily unavailable.</p>}
       {loading && <p className="guestbook-state">Loading guestbook...</p>}
       {unavailable && <p className="guestbook-state">Guestbook is temporarily unavailable.</p>}
 
@@ -213,11 +285,21 @@ export default function Guestbook({ embedded = false }) {
             <article key={message.id} className="guestbook-entry">
               <MessageHeader
                 item={message}
-                onLike={() => handleLike(message.id)}
-                disabled={busyId === `like:${message.id}`}
+                onLike={readOnly ? undefined : () => handleLike(message.id)}
+                disabled={Boolean(busyId)}
               />
               <p className="guestbook-message">{message.message}</p>
               {message.ownerLiked && <p className="guestbook-owner-like">♥ liked by caur</p>}
+              {remote && !hasSession && pendingLikeId === message.id && (
+                <LikeVerification
+                  onVerify={handleLikeVerify}
+                  resetKey={captchaReset}
+                  onCancel={() => {
+                    setPendingLikeId(null);
+                    setStatus('');
+                  }}
+                />
+              )}
 
               {message.replies.length > 0 && (
                 <div className="guestbook-replies">
@@ -225,11 +307,21 @@ export default function Guestbook({ embedded = false }) {
                     <div key={item.id}>
                       <MessageHeader
                         item={item}
-                        onLike={() => handleLike(item.id)}
-                        disabled={busyId === `like:${item.id}`}
+                        onLike={readOnly ? undefined : () => handleLike(item.id)}
+                        disabled={Boolean(busyId)}
                       />
                       <p className="guestbook-message">{item.message}</p>
                       {item.ownerLiked && <p className="guestbook-owner-like">♥ liked by caur</p>}
+                      {remote && !hasSession && pendingLikeId === item.id && (
+                        <LikeVerification
+                          onVerify={handleLikeVerify}
+                          resetKey={captchaReset}
+                          onCancel={() => {
+                            setPendingLikeId(null);
+                            setStatus('');
+                          }}
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -250,9 +342,16 @@ export default function Guestbook({ embedded = false }) {
                 <form className="guestbook-form guestbook-reply-form" onSubmit={(event) => handleReplySubmit(event, message.id)}>
                   <label className="field">
                     <span>Reply as caur</span>
-                    <textarea value={reply} maxLength="220" required onChange={(event) => setReply(event.target.value)} />
+                    <textarea
+                      value={replyDrafts[message.id] ?? ''}
+                      maxLength="220"
+                      required
+                      onChange={(event) =>
+                        setReplyDrafts((drafts) => ({ ...drafts, [message.id]: event.target.value }))
+                      }
+                    />
                   </label>
-                  <button className="command-button" type="submit" disabled={busyId === `reply:${message.id}`}>
+                  <button className="command-button" type="submit" disabled={Boolean(busyId)}>
                     send reply <Send aria-hidden="true" />
                   </button>
                 </form>
@@ -262,14 +361,17 @@ export default function Guestbook({ embedded = false }) {
         </div>
       )}
 
-      {!unavailable && (
+      {!loading && !unavailable && !readOnly && (
         <>
           <button
             className="command-button guestbook-composer-toggle"
             type="button"
             aria-expanded={composerOpen}
             aria-controls="guestbook-message-form"
-            onClick={() => setComposerOpen((open) => !open)}
+            onClick={() => {
+              setPendingLikeId(null);
+              setComposerOpen((open) => !open);
+            }}
           >
             {composerOpen ? 'close message form' : 'leave a message'}
             <ChevronDown aria-hidden="true" />
@@ -285,8 +387,8 @@ export default function Guestbook({ embedded = false }) {
                 <span>Message</span>
                 <textarea value={form.message} maxLength="280" required onChange={(event) => setForm({ ...form, message: event.target.value })} />
               </label>
-              {remote && !hasSession && <TurnstileChallenge onVerify={setCaptchaToken} resetKey={captchaReset} />}
-              <button className="command-button" type="submit" disabled={busyId === 'message' || (remote && !hasSession && !captchaToken)}>
+              {remote && !hasSession && !pendingLikeId && <TurnstileChallenge onVerify={setCaptchaToken} resetKey={captchaReset} />}
+              <button className="command-button" type="submit" disabled={Boolean(busyId) || (remote && !hasSession && !captchaToken)}>
                 send message <Send aria-hidden="true" />
               </button>
             </form>
@@ -296,6 +398,17 @@ export default function Guestbook({ embedded = false }) {
 
       <p className="form-status" aria-live="polite">{status}</p>
     </section>
+  );
+}
+
+function LikeVerification({ onVerify, resetKey, onCancel }) {
+  return (
+    <div className="guestbook-verify">
+      <TurnstileChallenge onVerify={onVerify} resetKey={resetKey} />
+      <button className="guestbook-text-button soft-link" type="button" onClick={onCancel}>
+        cancel
+      </button>
+    </div>
   );
 }
 
@@ -320,21 +433,22 @@ function MessageHeader({ item, onLike, disabled }) {
 }
 
 function formatDate(value) {
+  if (typeof value !== 'string' || !value) return '';
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
 }
 
-function getGuestbookError(error, fallback) {
+function getGuestbookError(error, fallback, rateLimitMessage = 'Please wait before sending another message.') {
   if (error?.code === 'captcha_required') return 'Complete the spam verification before continuing.';
-  if (error?.code === 'P0001') return 'Please wait before sending another message.';
+  if (error?.code === 'P0001') return rateLimitMessage;
   if (error?.code === '22023') return 'Please check the name and message length.';
   return fallback;
 }
 
 function readMessages() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || initialMessages;
+    return parseStoredMessages(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return initialMessages;
+    return parseStoredMessages(null);
   }
 }

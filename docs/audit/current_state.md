@@ -1,90 +1,66 @@
 # Current State Audit
 
-Reviewed branch: `v2-redesign`
+Reviewed branch: `dev`
 Reviewed state: current working tree
-Reviewed date: 2026-07-13
+Reviewed date: 2027-01-02
 
 ## Existing Stack
 
 - Vite and React.
+- React Router (`react-router-dom`).
 - Tailwind CSS.
-- Framer Motion.
-- Lenis.
+- Lenis (dynamically imported on internal routes when reduced motion is off).
 - Lucide React.
-- Space Grotesk through `@fontsource`.
+- Local `@fontsource` fonts (Space Grotesk, Poppins, Inter, DM Sans, and lazy Barlow Condensed on internal routes) plus Basic Latin FiraMono Nerd Font subset.
+- Three.js (dynamically imported on Home for the 3D paper wall hero).
+- Convex HTTP API for guestbook persistence.
 
 ## Existing Product Areas
 
-- Image-led long-scroll Home.
-- Projects index.
-- Empty Blog and blog-post scaffolds intentionally exposed through primary navigation without filler content.
-- Resume redirect with a public-facing fallback.
-- Contact/social data.
-- Supabase-backed guestbook with a development-only local preview.
-- View-counter helper.
-- Product, design, architecture, feature, decision, and quality documents.
+- Single-viewport interactive Home with opening screen, Three.js paper wall hero (`public/background/fourth-wall.webp` fallback), and eight hash-driven panels (`about`, `projects`, `experience`, `achievements`, `blog`, `guestbook`, `contact`, `credits`).
+- Projects index (`/projects`) and case-study route (`/projects/:slug`) backed by `src/data/projects.js`, currently rendering an honest GitHub placeholder until real entries are published.
+- Blog index (`/blog`) and article route (`/blog/:slug`) backed by `src/data/posts.js`, filtering out unpublished drafts; intentionally visible while empty.
+- Contact/social data (`src/data/socials.js`) and `/contact` route.
+- Lazy-loaded Convex-backed guestbook with inline Turnstile verification for likes, isolated per-entry owner reply drafts, captcha resets on failure, and a validated development-only localStorage fallback.
+- Unlisted `/owner/login` magic-link route.
+- Provider-neutral Abacus visit counter helper (`src/lib/viewCounter.js`).
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `bun test`, `bun run lint`, and `bun run build`.
 
 ## Strengths
 
-- Optimized owner-supplied hero video and poster replace the generic gradient-only hero.
-- Hero, about, repository-format work grid, and guestbook share one continuous visual atmosphere.
-- Identity copy now follows the documented `caursty` and Catur naming roles.
-- Homepage projects use compact owner/repository, description, and language metadata; screenshots remain on `/projects`.
-- Desktop, tablet, mobile, keyboard focus, and reduced-motion behavior have explicit CSS paths.
-- The homepage no longer blocks rendering with a fixed preloader.
-- Guestbook controls have visible labels and native input constraints.
-- Metadata no longer contains Vite title or font placeholders.
-- The codebase remains small enough for incremental cleanup.
+- React Router handles route matching, trailing slashes, nested active states, modifier/middle-click semantics, and 404 fallback cleanly.
+- Initial JavaScript bundle is code-split: `Guestbook`, `OwnerLogin`, `Navbar` (`Barlow Condensed`), `Lenis`, and `Three.js` load lazily only when needed.
+- Unused `framer-motion` dependency was removed and the avatar was optimized to a 200×200 WebP (`public/profile/profile.webp`).
+- Three.js hero simulation accumulates `dt` cleanly across panel pause/resume, guards zero-size resize, and keeps airborne sheets grabbable at capacity.
+- Guestbook metadata and body copy meet WCAG 2.2 AA contrast targets; desktop, tablet, mobile, keyboard focus, and reduced-motion paths are handled explicitly.
+- Unit tests (`bun test`) cover paper wall math, hero simulation edge cases, routing/draft filtering, guestbook state/storage parsing, and visit counter parsing.
+- Open Graph metadata uses absolute `https://caursty.space/...` URLs and Cloudflare Pages serves SPA fallback cleanly.
 
 ## Remaining Weaknesses
 
 ### Product
 
-- Projects remain summaries rather than complete case studies.
-- Blog has no useful article content.
-- Resume file is not configured.
-- Guestbook still needs production abuse-control verification; the counter remains a prototype.
+- Real project entries (`src/data/projects.js`), screenshots, and case-study copy are still pending owner material.
+- Blog (`src/data/posts.js`) and Achievements remain empty pending real verified entries.
+- Production snapshot import, owner mail and Turnstile still need verification.
 
-### Architecture
+### Design & Verification
 
-- Routing has outgrown manual pathname matching.
-- Counter provider and timeout behavior are incomplete.
-
-### Design
-
-- A dedicated social-preview crop is still missing.
-- Final visual review should include owner feedback on the video crop and motion pacing.
-- Internal routes need another pass after project detail pages exist.
-
-### Accessibility
-
-- Full keyboard and screen-reader testing remains manual.
-- Contrast should be measured against the final production asset and browser set.
-
-### Performance
-
-- Project image dimensions are stabilized with CSS but not all have explicit HTML dimensions.
-- Hero performance has been checked by size, not by a production Lighthouse run.
-- Font weights could be reduced after measuring actual usage.
-
-### Repository Presentation
-
-- Cloudflare Pages builds and deploys the repository with its built-in SPA fallback.
+- Dedicated social-preview artwork (`og:image`) still uses `hero-poster.webp`.
+- Full cross-browser and screen-reader audits remain manual.
+- Production Lighthouse measurements have not been recorded yet.
 
 ## Keep
 
-- Vite + React.
-- Existing data modules and real project screenshots.
-- Long-scroll homepage direction.
-- Selective glass only on functional or project surfaces.
-- Lenis with reduced-motion opt-out.
-- Lucide icons and local Space Grotesk.
+- Vite + React + React Router.
+- Single-viewport menu-driven homepage with Three.js paper wall and WebP fallback.
+- Lazy loading for optional or route-scoped code (`three`, `lenis`, `Guestbook`, `Navbar`).
+- Local data modules and honest empty/placeholder states without fabricated content.
+- Accessible focus, WCAG 2.2 AA contrast, and reduced-motion paths.
 
 ## Change Next
 
-- Manual routing.
-- Project data depth and case-study routes.
-- Resume delivery.
-- Guestbook production abuse controls.
-- Counter contract.
-- Repository metadata and social-preview artwork.
+- Publish real project case studies in `src/data/projects.js` with verified screenshots and links.
+- Add dedicated social-preview artwork.
+- Verify the Convex transfer, Turnstile, Resend and Cloudflare configuration.
+- Publish the first real blog note or technical write-up when ready.

@@ -6,34 +6,33 @@ The current application is a Vite + React single-page application.
 
 Important files:
 
-- `src/App.jsx`: manual route shell and loading state.
-- `src/pages/Home.jsx`: homepage composition, opening screen and hash-driven section panels.
-- `src/data/sections.js`: shared menu order.
+- `src/App.jsx`: React Router shell (`BrowserRouter`, `Routes`, `Route`) with lazy `Navbar` and `OwnerLogin`.
+- `src/pages/Home.jsx`: homepage composition, opening screen, hash-driven section panels, and lazy-mounted `Guestbook`.
+- `src/data/sections.js`: shared menu order and `sectionFromHash` helper.
 - `src/lib/landingMotion.js` runs the Three.js hero, pointer gestures and flight animation. `src/lib/paperWall.js` manages paper instances and shaders. `src/lib/digitalLight.js` creates lightning and shards.
-- `src/pages/Projects.jsx`: temporary project archive notice.
+- `src/pages/Projects.jsx`: project archive and Home panel (renders published projects or the honest GitHub placeholder).
+- `src/pages/ProjectDetail.jsx`: `/projects/:slug` case-study route and missing-project fallback.
 - `src/pages/Blog.jsx`: blog index scaffold.
-- `src/pages/BlogPost.jsx`: blog detail scaffold.
-- `src/pages/Guestbook.jsx`: embedded Supabase guestbook with a development-only local fallback.
+- `src/pages/BlogPost.jsx`: `/blog/:slug` published-post route and missing-post fallback.
+- `src/pages/Guestbook.jsx`: lazy-loaded embedded Convex guestbook with inline like verification and a validated development-only local fallback.
 - `src/pages/NotFound.jsx`: catch-all missing-route page.
-- `src/pages/OwnerLogin.jsx`: private magic-link owner access.
-- `src/pages/Resume.jsx`: resume redirect scaffold.
-- `src/components/layout/Navbar.jsx`: fixed section navigation.
-- `src/components/layout/SmoothScroller.jsx`: Lenis integration.
-- `src/components/ui/DataOverlay.jsx`: location and time metadata.
-- `src/data/*.js`: local post, and social data.
-- `src/lib/guestbook.js`: guestbook transformations and local preview helpers.
-- `src/lib/guestbookApi.js`: Supabase Auth and RPC boundary.
-- `src/lib/supabase.js`: public Supabase client configuration.
-- `supabase/migrations/202607120001_guestbook.sql`: guestbook tables and secured RPC functions.
+- `src/pages/OwnerLogin.jsx`: lazy-loaded private magic-link owner access.
+- `src/components/layout/Navbar.jsx`: lazy-loaded internal-route fixed navigation importing Barlow Condensed.
+- `src/components/layout/SmoothScroller.jsx`: internal-route Lenis integration (`autoRaf: true`) and route/hash scroll coordinator.
+- `src/components/ui/DataOverlay.jsx`: internal-route location and time metadata.
+- `src/data/*.js`: local project, post, section, credit, and social data.
+- `src/lib/guestbook.js`: guestbook transformations and localStorage validation helpers.
+- `src/lib/guestbookApi.js`: Convex HTTP and session boundary.
+- `convex/http.js`: HTTP action, Turnstile and Resend email verification.
+- `convex/guestbook.js`: internal access checks, database operations and migration importer.
 - `src/lib/viewCounter.js`: external counter fetch helper.
-- `src/index.css`: tokens, section-scoped typography roles, and most shared styles.
+- `src/index.css`: tokens, section-scoped typography roles, and shared styles.
 
 ## Current Temporary Implementations
 
-- Routing is manual.
-- Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until public Supabase configuration is supplied.
-- Blog data is empty.
-- Resume URL is environment-driven but unconfigured.
+- Projects data (`src/data/projects.js`) is empty until real case-study material is ready.
+- Guestbook uses `localStorage` only in Vite development mode and becomes unavailable in production until a Convex HTTP URL is supplied.
+- Blog data (`src/data/posts.js`) is empty.
 
 These are prototypes, not final architecture.
 
@@ -57,7 +56,6 @@ These are prototypes, not final architecture.
 | `/projects/:slug` | Detailed project case study. |
 | `/blog` | Useful posts or deliberate empty state. |
 | `/blog/:slug` | Article detail. |
-| `/resume` | Redirect to or render the public resume. |
 | `/contact` | Optional dedicated contact view. |
 | `/owner/login` | Unlisted magic-link access for guestbook ownership controls. |
 | `*` | Not-found page. |
@@ -70,6 +68,7 @@ There is no standalone `/guestbook` route in V1 unless the embedded section beco
 
 ```ts
 type Project = {
+  published: boolean;
   id: string;
   slug: string;
   name: string;
@@ -142,8 +141,7 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 
 ## External Boundaries
 
-- Resume: static public file or explicit public URL.
-- Guestbook: Supabase Auth plus PostgreSQL RPC functions; table access is not exposed to the browser.
+- Guestbook: Convex HTTP action and internal functions. Only public URL and Turnstile site key reach the browser.
 - Counter: Abacus through the provider-neutral [visit counter helper](../features/view_counter.md).
 - No secret-backed API is called directly from the browser.
 
@@ -152,7 +150,6 @@ Production rows also carry server-derived `authorRole`, `likedByMe`, and `ownerL
 - Counter failure hides the count or shows a neutral placeholder.
 - Guestbook failure leaves the rest of Home usable.
 - Missing Blog content does not produce an empty broken grid.
-- Missing Resume configuration shows visitor-facing fallback copy.
 - Motion failure never hides content.
 
 ## Deployment Assumptions
@@ -164,6 +161,6 @@ The application is a static Vite build. Hosting must:
 - redirect unknown application paths to `index.html`,
 - cache hashed assets,
 - avoid caching `index.html` permanently,
-- preserve public resume and social-preview assets.
+- preserve social-preview assets.
 
 Cloudflare Pages runs `bun install --frozen-lockfile && bun run build`, publishes `dist/`, and provides its built-in SPA fallback when no top-level `404.html` exists. Production sets `SKIP_DEPENDENCY_INSTALL=1`.
