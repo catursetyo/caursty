@@ -25,6 +25,7 @@ This file describes what exists now. It is not a wish list.
 - `/#about` opens beside the menu on desktop and replaces it on small screens. About displays the local technology icons from `public/icons/` in the requested stack order.
 - Social platform labels use a Basic Latin WOFF2 subset of FiraMono Nerd Font from `public/fonts/`.
 - The fixed header (`Navbar`) is lazy-loaded only on internal routes along with its `Barlow Condensed` font.
+- Failed Navbar, OwnerLogin or Guestbook imports show a local reload action and preserve the surrounding page.
 - Blog is intentionally visible in the hero and primary navigation while its post data remains empty.
 - The Projects index and Home panel show the placeholder while `src/data/projects.js` is empty, and render case-study links automatically when published entries are added.
 - The hero uses local Poppins Light and Regular with seven Positions outlines in `src/components/ui/Wordmark.jsx`. Only the font weights in use are bundled.

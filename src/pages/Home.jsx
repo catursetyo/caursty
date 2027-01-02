@@ -1,16 +1,22 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wordmark from '../components/ui/Wordmark';
 import { credits } from '../data/credits';
 import { sectionFromHash, sections } from '../data/sections';
 import { socials } from '../data/socials';
+import { lazyWithFallback } from '../lib/lazyWithFallback';
 import { getSiteViews } from '../lib/viewCounter';
 import { PostList } from './Blog';
 import { SocialLinks } from './Contact';
 import { ProjectPlaceholder } from './Projects';
 
-const Guestbook = lazy(() => import('./Guestbook'));
+const Guestbook = lazyWithFallback(() => import('./Guestbook'), () => (
+  <p className="guestbook-state" role="status">
+    Guestbook could not load.{' '}
+    <button type="button" className="soft-link" onClick={() => window.location.reload()}>Reload page</button>
+  </p>
+));
 
 const skills = [
   ['JavaScript', '/icons/js.svg'],

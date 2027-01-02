@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { AppShell } from '../App';
+import { lazyWithFallback } from './lazyWithFallback';
 import Navbar from '../components/layout/Navbar';
 import { findPublishedPost, getPublishedPosts } from '../data/posts';
 import { findPublishedProject, getPublishedProjects } from '../data/projects';
@@ -74,4 +75,10 @@ test('project detail route handles missing slugs and filters unpublished entries
   expect(findPublishedProject('unmarked', sample)).toBeUndefined();
   expect(findPublishedProject('malformed', sample)).toBeUndefined();
   expect(findPublishedProject('api-engine', sample)?.name).toBe('API Engine');
+});
+
+test('failed lazy imports preserve the surrounding page', async () => {
+  const Panel = lazyWithFallback(() => Promise.reject(new Error('offline')), () => createElement('p', null, 'unavailable'));
+  const stream = await renderToReadableStream(createElement('main', null, 'Home ', createElement(Panel)));
+  expect(await new Response(stream).text()).toContain('<main>Home <p>unavailable</p></main>');
 });

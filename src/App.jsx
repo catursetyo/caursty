@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Suspense } from 'react';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { lazyWithFallback } from './lib/lazyWithFallback';
 import SmoothScroller from './components/layout/SmoothScroller';
 import DataOverlay from './components/ui/DataOverlay';
 import Blog from './pages/Blog';
@@ -10,8 +11,18 @@ import NotFound from './pages/NotFound';
 import ProjectDetail from './pages/ProjectDetail';
 import Projects from './pages/Projects';
 
-const Navbar = lazy(() => import('./components/layout/Navbar'));
-const OwnerLogin = lazy(() => import('./pages/OwnerLogin'));
+const Navbar = lazyWithFallback(() => import('./components/layout/Navbar'), () => (
+  <nav className="site-nav" aria-label="Primary navigation">
+    <Link className="soft-link" to="/">Home</Link>
+    <button type="button" onClick={() => window.location.reload()}>Reload navigation</button>
+  </nav>
+));
+const OwnerLogin = lazyWithFallback(() => import('./pages/OwnerLogin'), () => (
+  <section className="page-shell archive-page">
+    <h1 className="page-title">Owner login unavailable</h1>
+    <button className="command-button" type="button" onClick={() => window.location.reload()}>Reload page</button>
+  </section>
+));
 
 export function AppShell() {
   const { pathname } = useLocation();
