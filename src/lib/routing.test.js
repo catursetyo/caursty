@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AppShell } from '../App';
 import Navbar from '../components/layout/Navbar';
 import { findPublishedPost, getPublishedPosts } from '../data/posts';
+import { findPublishedProject, getPublishedProjects } from '../data/projects';
 import { sectionFromHash } from '../data/sections';
 
 function renderRoute(path) {
@@ -52,4 +53,18 @@ test('published post helpers exclude draft articles even when requested by slug'
   expect(getPublishedPosts(sample).map((post) => post.slug)).toEqual(['live-note']);
   expect(findPublishedPost('draft-note', sample)).toBeUndefined();
   expect(findPublishedPost('live-note', sample)?.title).toBe('Live');
+});
+
+test('project detail route handles missing slugs and filters unpublished entries', () => {
+  expect(renderRoute('/projects/missing-project')).toContain('Project not found.');
+  expect(renderNavbar('/projects/missing-project')).toContain('aria-current="page"');
+  expect(renderNavbar('/projects/missing-project')).toContain('href="/#projects"');
+
+  const sample = [
+    { slug: 'wip', name: 'Draft', published: false },
+    { slug: 'api-engine', name: 'API Engine', published: true },
+  ];
+  expect(getPublishedProjects(sample).map((item) => item.slug)).toEqual(['api-engine']);
+  expect(findPublishedProject('wip', sample)).toBeUndefined();
+  expect(findPublishedProject('api-engine', sample)?.name).toBe('API Engine');
 });
