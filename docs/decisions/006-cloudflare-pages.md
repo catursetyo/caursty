@@ -8,7 +8,7 @@ The portfolio is a static Vite application. Its host needs Git-based builds, pub
 
 ## Decision
 
-Use Cloudflare Pages. Build `main` with `npm run build`, publish `dist/`, and use Pages' built-in SPA fallback. Keep Supabase as the independent guestbook backend.
+Use Cloudflare Pages. Configure the build command as `bun run build`, publish `dist/`, and use Pages' built-in SPA fallback. Keep Supabase as the independent guestbook backend.
 
 ## Consequences
 

@@ -5,9 +5,9 @@ Catur Setyo Ragil's personal portfolio, built with Vite and React and deployed o
 ## Development
 
 ```bash
-npm install
+bun install --frozen-lockfile
 cp .env.example .env.local
-npm run dev
+bun run dev
 ```
 
 The guestbook requires these public Supabase and Turnstile values:
@@ -23,8 +23,8 @@ The Turnstile secret key belongs only in Supabase Auth's CAPTCHA settings. Never
 ## Verification
 
 ```bash
-npm run lint
-npm run build
+bun run lint
+bun run build
 ```
 
-Cloudflare Pages builds `main` with `npm run build` and publishes `dist/`.
+Cloudflare Pages currently uses `npm run build`; configure its build command to `bun run build` and publishes `dist/`.
