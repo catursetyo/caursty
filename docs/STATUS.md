@@ -8,6 +8,8 @@ This file describes what exists now. It is not a wish list.
 
 ## Done
 
+- An unused Turnstile configuration re-export was removed.
+
 - Bun 1.4.5 is the local runtime and package manager. The migrated `bun.lock` replaces `package-lock.json`.
 
 - Vite + React application remains intact.
