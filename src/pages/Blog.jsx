@@ -1,19 +1,20 @@
 import { ArrowUpRight } from 'lucide-react';
-import { posts } from '../data/posts';
+import { Link } from 'react-router-dom';
+import { getPublishedPosts } from '../data/posts';
 
-export default function Blog({ onNavigate }) {
+export default function Blog() {
   return (
     <section className="page-shell">
-      <a className="soft-link muted" href="/" onClick={(event) => handleNav(event, '/', onNavigate)}>Back</a>
+      <Link className="soft-link muted" to="/">Back</Link>
       <p className="meta mt-10">blog</p>
       <h1 className="page-title mt-4">Blog</h1>
-      <PostList onNavigate={onNavigate} />
+      <PostList />
     </section>
   );
 }
 
-export function PostList({ onNavigate }) {
-  const published = posts.filter((post) => post.published);
+export function PostList() {
+  const published = getPublishedPosts();
   if (!published.length) return <p className="about-copy">No posts published yet.</p>;
 
   return (
@@ -21,14 +22,13 @@ export function PostList({ onNavigate }) {
       {published.map((post) => (
         <article key={post.slug} className="glass content-card">
           <p className="muted text-sm">{formatDate(post.date)}</p>
-          <a
+          <Link
             className="soft-link mt-3 flex items-start justify-between gap-4"
-            href={`/blog/${post.slug}`}
-            onClick={(event) => handleNav(event, `/blog/${post.slug}`, onNavigate)}
+            to={`/blog/${post.slug}`}
           >
             <strong className="text-2xl font-semibold">{post.title}</strong>
             <ArrowUpRight className="mt-1 h-4 w-4 shrink-0" />
-          </a>
+          </Link>
           <p className="muted mt-3 leading-7">{post.excerpt}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {post.tags.map((tag) => (
@@ -39,12 +39,6 @@ export function PostList({ onNavigate }) {
       ))}
     </div>
   );
-}
-
-function handleNav(event, path, onNavigate) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  onNavigate(path);
 }
 
 function formatDate(date) {

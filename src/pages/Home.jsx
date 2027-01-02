@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, GraduationCap, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wordmark from '../components/ui/Wordmark';
 import { credits } from '../data/credits';
-import { sections } from '../data/sections';
+import { sectionFromHash, sections } from '../data/sections';
 import { socials } from '../data/socials';
 import { getSiteViews } from '../lib/viewCounter';
 import { PostList } from './Blog';
@@ -96,12 +97,6 @@ function Credits() {
       ))}
     </>
   );
-}
-
-function currentSection() {
-  const hash = window.location.hash.slice(1);
-  if (hash === 'work') return 'projects';
-  return sections.find(({ id }) => id === hash)?.id;
 }
 
 function HomeHero({ active, entered, onEnter, views }) {
@@ -208,16 +203,17 @@ function HomeHero({ active, entered, onEnter, views }) {
 
         <nav data-lenis-prevent="" id="home-menu" className="home-menu" aria-label="Home sections" inert={!entered}>
           {sections.map(({ id, label }, index) => (
-            <a
+            <Link
               key={id}
               ref={index === 0 ? firstLink : null}
+              data-section={id}
               aria-controls={`${id}-panel`}
               aria-expanded={active === id}
               style={{ '--order': index }}
-              href={`#${id}`}
+              to={`#${id}`}
             >
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
           <p className="home-role" style={{ '--order': sections.length }}>
             IT student · backend&nbsp;developer · AI&nbsp;engineer
@@ -235,55 +231,47 @@ function HomeHero({ active, entered, onEnter, views }) {
   );
 }
 
-export default function Home({ onNavigate }) {
+export default function Home() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [views, setViews] = useState(null);
-  const [active, setActive] = useState(() =>
-    performance.getEntriesByType('navigation')[0]?.type === 'reload' ? undefined : currentSection()
-  );
-  const [entered, setEntered] = useState(Boolean(active));
+  const active = sectionFromHash(location.hash);
+  const [entered, setEntered] = useState(() => Boolean(active));
+  const isEntered = entered || Boolean(active);
   const closeLink = useRef(null);
   const lastSection = useRef(null);
 
   useEffect(() => {
-    if (!entered && (currentSection() || window.location.hash === '#home')) {
-      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-    }
-  }, [entered]);
-
-  useEffect(() => {
     getSiteViews().then(({ count }) => setViews(count));
-    function update() {
-      setEntered(true);
-      setActive(currentSection());
-    }
-    window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
   }, []);
 
   useLayoutEffect(() => {
     if (!active) {
       if (lastSection.current) {
-        document.querySelector(`#home-menu a[href="#${lastSection.current}"]`)?.focus({ preventScroll: true });
+        document.querySelector(`#home-menu a[data-section="${lastSection.current}"]`)?.focus({ preventScroll: true });
       }
       return;
     }
     lastSection.current = active;
     document.getElementById(`${active}-panel`).scrollTop = 0;
-    closeLink.current.focus({ preventScroll: true });
+    closeLink.current?.focus({ preventScroll: true });
 
     function closeOnEscape(event) {
-      if (event.key === 'Escape') window.location.hash = 'home';
+      if (event.key === 'Escape') {
+        setEntered(true);
+        navigate('#home');
+      }
     }
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [active]);
+  }, [active, navigate]);
 
   const content = {
     about: <About />,
     projects: <ProjectPlaceholder />,
     experience: <Experience />,
     achievements: <p className="about-copy">No achievements published yet.</p>,
-    blog: <PostList onNavigate={onNavigate} />,
+    blog: <PostList />,
     guestbook: <Guestbook embedded />,
     contact: <SocialLinks />,
     credits: <Credits />,
@@ -291,7 +279,7 @@ export default function Home({ onNavigate }) {
 
   return (
     <section id="home" className="home-page">
-      <HomeHero views={views} active={active} entered={entered} onEnter={() => setEntered(true)} />
+      <HomeHero views={views} active={active} entered={isEntered} onEnter={() => setEntered(true)} />
       <div className="home-panels">
         {sections.map(({ id, label }) => (
           <section
@@ -310,9 +298,14 @@ export default function Home({ onNavigate }) {
                 </p>
                 <h2 id={`${id}-title`}>{label}</h2>
               </div>
-              <a ref={active === id ? closeLink : null} href="#home" aria-label={`Close ${label}`}>
+              <Link
+                ref={active === id ? closeLink : null}
+                to="#home"
+                onClick={() => setEntered(true)}
+                aria-label={`Close ${label}`}
+              >
                 <X aria-hidden="true" size={21} />
-              </a>
+              </Link>
             </header>
             <div className="panel-body">{content[id]}</div>
           </section>

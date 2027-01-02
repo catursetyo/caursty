@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, LogIn, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   getOwnerAccess,
   isSupabaseConfigured,
@@ -9,7 +10,7 @@ import {
 } from '../lib/guestbookApi';
 import TurnstileChallenge from '../components/ui/TurnstileChallenge';
 
-export default function OwnerLogin({ onNavigate }) {
+export default function OwnerLogin() {
   const [email, setEmail] = useState('');
   const [access, setAccess] = useState({ isOwner: false, session: null });
   const [status, setStatus] = useState('');
@@ -75,9 +76,9 @@ export default function OwnerLogin({ onNavigate }) {
 
   return (
     <section className="page-shell archive-page owner-login">
-      <a className="soft-link owner-login-back" href="/" onClick={(event) => handleInternalLink(event, '/', onNavigate)}>
+      <Link className="soft-link owner-login-back" to="/">
         <ArrowLeft aria-hidden="true" /> home
-      </a>
+      </Link>
       <p className="meta">private access</p>
       <h1 className="page-title">Guestbook owner</h1>
 
@@ -88,7 +89,7 @@ export default function OwnerLogin({ onNavigate }) {
         <div className="owner-login-panel">
           <p>You are signed in as caur. Owner controls are now available in the homepage guestbook.</p>
           <div className="owner-login-actions">
-            <a className="command-button" href="/#guestbook">open guestbook</a>
+            <Link className="command-button" to="/#guestbook">open guestbook</Link>
             <button className="command-button" type="button" onClick={handleLogout}>
               logout <LogOut aria-hidden="true" />
             </button>
@@ -118,10 +119,4 @@ export default function OwnerLogin({ onNavigate }) {
       <p className="form-status" aria-live="polite">{status}</p>
     </section>
   );
-}
-
-function handleInternalLink(event, path, onNavigate) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  onNavigate(path);
 }

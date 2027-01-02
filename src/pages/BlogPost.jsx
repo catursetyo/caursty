@@ -1,20 +1,22 @@
-import { posts } from '../data/posts';
+import { Link, useParams } from 'react-router-dom';
+import { findPublishedPost } from '../data/posts';
 
-export default function BlogPost({ slug, onNavigate }) {
-  const post = posts.find((item) => item.slug === slug);
+export default function BlogPost() {
+  const { slug } = useParams();
+  const post = findPublishedPost(slug);
 
   if (!post) {
     return (
       <section className="page-shell">
         <h1 className="page-title">Post not found.</h1>
-        <BackLink onNavigate={onNavigate} />
+        <BackLink />
       </section>
     );
   }
 
   return (
     <article className="page-shell max-w-3xl">
-      <BackLink onNavigate={onNavigate} />
+      <BackLink />
       <p className="meta mt-10">{new Date(post.date).toLocaleDateString()}</p>
       <h1 className="mt-4 text-4xl font-bold leading-tight md:text-6xl">{post.title}</h1>
       <p className="muted mt-5 text-lg leading-8">{post.excerpt}</p>
@@ -45,17 +47,10 @@ export default function BlogPost({ slug, onNavigate }) {
   );
 }
 
-function BackLink({ onNavigate }) {
+function BackLink() {
   return (
-    <a
-      className="soft-link muted"
-      href="/blog"
-      onClick={(event) => {
-        event.preventDefault();
-        onNavigate('/blog');
-      }}
-    >
+    <Link className="soft-link muted" to="/blog">
       Back
-    </a>
+    </Link>
   );
 }

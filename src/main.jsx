@@ -14,6 +14,14 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/dm-sans/latin-300.css";
 import "@fontsource/dm-sans/latin-400.css";
 
+if (
+  window.location.pathname === '/' &&
+  window.location.hash &&
+  performance.getEntriesByType('navigation')[0]?.type === 'reload'
+) {
+  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

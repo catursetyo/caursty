@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/layout/Navbar';
 import SmoothScroller from './components/layout/SmoothScroller';
 import DataOverlay from './components/ui/DataOverlay';
@@ -11,50 +12,41 @@ import OwnerLogin from './pages/OwnerLogin';
 import Projects from './pages/Projects';
 import Resume from './pages/Resume';
 
-function App() {
-  const [path, setPath] = useState(window.location.pathname);
-
-  const navigate = (nextPath) => {
-    if (nextPath === path) return;
-    window.history.pushState({}, '', nextPath);
-    setPath(nextPath);
-  };
+export function AppShell() {
+  const { pathname, hash } = useLocation();
+  const isHome = pathname === '/';
 
   useEffect(() => {
-    const onPopState = () => setPath(window.location.pathname);
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  useEffect(() => {
-    if (window.location.hash) return;
+    if (hash) return;
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [path]);
-
-  const page = getPage(path, navigate);
+  }, [pathname, hash]);
 
   return (
     <>
       <SmoothScroller />
-      <Navbar activePath={path} onNavigate={navigate} />
-      <DataOverlay hidden={path === '/'} />
+      <Navbar />
+      {!isHome && <DataOverlay />}
 
       <main className="site-main">
-        {page}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/resume" element={<Resume />} />
+          <Route path="/owner/login" element={<OwnerLogin />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
     </>
   );
 }
 
-function getPage(path, navigate) {
-  if (path === '/') return <Home onNavigate={navigate} />;
-  if (path === '/projects') return <Projects onNavigate={navigate} />;
-  if (path === '/blog') return <Blog onNavigate={navigate} />;
-  if (path.startsWith('/blog/')) return <BlogPost slug={path.replace('/blog/', '')} onNavigate={navigate} />;
-  if (path === '/contact') return <Contact />;
-  if (path === '/resume') return <Resume />;
-  if (path === '/owner/login') return <OwnerLogin onNavigate={navigate} />;
-  return <NotFound />;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
 }
-
-export default App;
