@@ -49,10 +49,12 @@ test('sectionFromHash resolves valid sections and legacy #work alias', () => {
 test('published post helpers exclude draft articles even when requested by slug', () => {
   const sample = [
     { slug: 'draft-note', title: 'Draft', published: false },
+    { slug: 'malformed', published: 'false' },
     { slug: 'live-note', title: 'Live', published: true },
   ];
   expect(getPublishedPosts(sample).map((post) => post.slug)).toEqual(['live-note']);
   expect(findPublishedPost('draft-note', sample)).toBeUndefined();
+  expect(findPublishedPost('malformed', sample)).toBeUndefined();
   expect(findPublishedPost('live-note', sample)?.title).toBe('Live');
 });
 
@@ -63,9 +65,13 @@ test('project detail route handles missing slugs and filters unpublished entries
 
   const sample = [
     { slug: 'wip', name: 'Draft', published: false },
+    { slug: 'unmarked' },
+    { slug: 'malformed', published: 'false' },
     { slug: 'api-engine', name: 'API Engine', published: true },
   ];
   expect(getPublishedProjects(sample).map((item) => item.slug)).toEqual(['api-engine']);
   expect(findPublishedProject('wip', sample)).toBeUndefined();
+  expect(findPublishedProject('unmarked', sample)).toBeUndefined();
+  expect(findPublishedProject('malformed', sample)).toBeUndefined();
   expect(findPublishedProject('api-engine', sample)?.name).toBe('API Engine');
 });

@@ -14,7 +14,7 @@ This file describes what exists now. It is not a wish list.
 
 - Vite + React + React Router (`react-router-dom`) application with declarative routes, trailing-slash support, nested active states, and native link/modifier-click semantics.
 - Tailwind CSS, Lenis (lazy on internal routes), Lucide React, and local `@fontsource` fonts remain installed. Unused `framer-motion` has been removed.
-- Project, blog, section, credit, and social content live in `src/data/` modules. `/projects/:slug` and `src/pages/ProjectDetail.jsx` are wired; unpublished blog and project drafts are filtered out on direct slug access.
+- Project, blog, section, credit, and social content live in `src/data/` modules. `/projects/:slug` and `src/pages/ProjectDetail.jsx` are wired; lists and direct slugs require explicit `published: true` for projects and posts.
 - The single-screen home menu and internal navigation share the order About me, Projects, Experience, Achievements, Blog, Guestbook, Contact, Credits.
 - Menu panels crossfade in place and only the current panel accepts input. Closing restores focus to the selected link. The guestbook lazily mounts on first visit and stays mounted to preserve drafts when switching sections.
 - Experience uses verified study details. Achievements is intentionally empty pending real entries.

@@ -68,6 +68,7 @@ There is no standalone `/guestbook` route in V1 unless the embedded section beco
 
 ```ts
 type Project = {
+  published: boolean;
   id: string;
   slug: string;
   name: string;
