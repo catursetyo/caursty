@@ -1,6 +1,6 @@
 # View Counter
 
-Home displays total visits under the email. A visit is the first load of Home in a browser document on `caursty.dev` or `www.caursty.dev`. A reload counts again. This is a public page counter, not a count of unique people or a historical traffic report.
+Home displays total visits under the email. A visit is the first load of Home in a browser document on `caursty.dev`, `www.caursty.dev`, `caursty.space`, or `www.caursty.space`. A reload counts again. This is a public page counter, not a count of unique people or a historical traffic report.
 
 ## Endpoint
 

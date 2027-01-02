@@ -6,7 +6,7 @@ export function getSiteViews() {
 }
 
 async function fetchViews() {
-  const live = ['caursty.dev', 'www.caursty.dev'].includes(window.location.hostname);
+  const live = ['caursty.dev', 'www.caursty.dev', 'caursty.space', 'www.caursty.space'].includes(window.location.hostname);
   const url = import.meta.env.VITE_ABACUS_URL ||
     `https://abacus.jasoncameron.dev/${live ? 'hit' : 'get'}/caursty.dev/home`;
 
