@@ -51,7 +51,7 @@ Do not use low-contrast metadata for important content.
 - Define image dimensions or aspect ratios.
 - Lazy-load below-the-fold images.
 - Prefer AVIF/WebP.
-- Keep autoplay hero sources optimized, audio-free, poster-backed, and disabled for reduced motion.
+- Lazy-load the Three.js hero background only on Home when motion is enabled and WebGL2 is available, falling back to the static WebP otherwise.
 - Avoid unnecessary frequent state updates.
 - Do not load duplicate web fonts.
 - Keep optional third-party requests nonblocking.

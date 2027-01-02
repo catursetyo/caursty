@@ -88,14 +88,13 @@ Rules:
 
 Homepage:
 
-- Hero section navigation may jump to same-page sections.
-- Fixed top navigation may be hidden or visually reduced in the first viewport.
-- It may appear after scrolling beyond the hero.
+- Uses the single-viewport menu to open hash-driven section panels (`/#<section>`) in place.
+- Does not render or load the fixed top navigation; the outer homepage viewport does not scroll.
 
 Internal pages:
 
-- Show navigation immediately.
-- Active state must cover nested routes such as `/blog/:slug`.
+- Lazy-load and show the fixed top navigation immediately.
+- Active state must cover nested routes such as `/projects/:slug` and `/blog/:slug`.
 - Provide a reliable way back to Home and the route index.
 
 ## Scrolling
