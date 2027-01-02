@@ -223,6 +223,7 @@ export default function Guestbook({ embedded = false }) {
   }
 
   async function handleOwnerSignOut() {
+    if (busyId) return;
     setBusyId('signout');
     try {
       await signOutOwner();
@@ -247,7 +248,7 @@ export default function Guestbook({ embedded = false }) {
       {isOwner && (
         <div className="guestbook-owner-session">
           <span>owner session</span>
-          <button className="guestbook-text-button soft-link" type="button" onClick={handleOwnerSignOut} disabled={busyId === 'signout'}>
+          <button className="guestbook-text-button soft-link" type="button" onClick={handleOwnerSignOut} disabled={Boolean(busyId)}>
             <LogOut aria-hidden="true" /> logout
           </button>
         </div>
