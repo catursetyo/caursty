@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Heart, LogOut, MessageCircle, Send, Trash2 } from 'lucide-react';
 import {
   fetchGuestbook,
+  hasGuestbookSession,
   isSupabaseConfigured,
   moderateGuestbookEntry,
   signOutOwner,
@@ -92,50 +93,71 @@ export default function Guestbook({ embedded = false }) {
 
   async function handleMessageSubmit(event) {
     event.preventDefault();
+    if (busyId) return;
+
+    const trimmedName = form.name.trim();
+    const trimmedMessage = form.message.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 40 || !trimmedMessage || trimmedMessage.length > 280) {
+      setStatus('Please check the name and message length.');
+      return;
+    }
+
     if (remote && !hasSession && !captchaToken) {
       setStatus('Complete the spam verification before sending a message.');
       return;
     }
 
     const usedCaptcha = remote && !hasSession && Boolean(captchaToken);
+    let succeeded = false;
     setBusyId('message');
     setStatus('');
 
     try {
       if (remote) {
-        await submitGuestbookMessage(form, captchaToken);
+        await submitGuestbookMessage({ name: trimmedName, message: trimmedMessage }, captchaToken);
         await reloadRemote();
         setStatus('Message published.');
       } else {
-        setMessages((items) => addMessage(items, form));
+        setMessages((items) => addMessage(items, { name: trimmedName, message: trimmedMessage }));
         setStatus('Message saved in this browser.');
       }
+      succeeded = true;
       setForm({ name: '', message: '' });
       setComposerOpen(false);
     } catch (error) {
       setStatus(getGuestbookError(error, 'Message could not be submitted. Please retry.'));
     } finally {
-      if (usedCaptcha) resetCaptcha();
+      if (usedCaptcha) {
+        resetCaptcha();
+        if (!succeeded && (await hasGuestbookSession())) setHasSession(true);
+      }
       setBusyId('');
     }
   }
 
   async function submitLike(entryId, token) {
+    if (busyId) return;
     const usedCaptcha = remote && !hasSession && Boolean(token);
+    let succeeded = false;
     setBusyId(`like:${entryId}`);
     setStatus('');
     try {
       await toggleRemoteLike(entryId, token);
       await reloadRemote();
-    } catch {
-      setStatus('Like could not be updated. Please retry.');
+      succeeded = true;
+    } catch (error) {
+      setStatus(getGuestbookError(error, 'Like could not be updated. Please retry.', 'Please wait a moment before updating this like.'));
     } finally {
-      if (usedCaptcha) resetCaptcha();
+      if (usedCaptcha) {
+        resetCaptcha();
+        if (!succeeded && (await hasGuestbookSession())) setHasSession(true);
+      }
       setBusyId('');
     }
   }
 
   async function handleLike(entryId) {
+    if (busyId) return;
     if (!remote) {
       setMessages((items) => toggleLike(items, entryId));
       return;
@@ -160,7 +182,12 @@ export default function Guestbook({ embedded = false }) {
 
   async function handleReplySubmit(event, entryId) {
     event.preventDefault();
-    const draft = replyDrafts[entryId] ?? '';
+    if (busyId) return;
+    const draft = (replyDrafts[entryId] ?? '').trim();
+    if (!draft || draft.length > 220) {
+      setStatus('Reply must contain 1 to 220 characters.');
+      return;
+    }
     setBusyId(`reply:${entryId}`);
     setStatus('');
 
@@ -182,6 +209,7 @@ export default function Guestbook({ embedded = false }) {
   }
 
   async function handleDelete(entryId) {
+    if (busyId) return;
     setBusyId(`delete:${entryId}`);
     try {
       await moderateGuestbookEntry(entryId, 'delete');
@@ -235,7 +263,7 @@ export default function Guestbook({ embedded = false }) {
               <MessageHeader
                 item={message}
                 onLike={() => handleLike(message.id)}
-                disabled={busyId === `like:${message.id}`}
+                disabled={Boolean(busyId)}
               />
               <p className="guestbook-message">{message.message}</p>
               {message.ownerLiked && <p className="guestbook-owner-like">♥ liked by caur</p>}
@@ -257,7 +285,7 @@ export default function Guestbook({ embedded = false }) {
                       <MessageHeader
                         item={item}
                         onLike={() => handleLike(item.id)}
-                        disabled={busyId === `like:${item.id}`}
+                        disabled={Boolean(busyId)}
                       />
                       <p className="guestbook-message">{item.message}</p>
                       {item.ownerLiked && <p className="guestbook-owner-like">♥ liked by caur</p>}
@@ -300,7 +328,7 @@ export default function Guestbook({ embedded = false }) {
                       }
                     />
                   </label>
-                  <button className="command-button" type="submit" disabled={busyId === `reply:${message.id}`}>
+                  <button className="command-button" type="submit" disabled={Boolean(busyId)}>
                     send reply <Send aria-hidden="true" />
                   </button>
                 </form>
@@ -337,7 +365,7 @@ export default function Guestbook({ embedded = false }) {
                 <textarea value={form.message} maxLength="280" required onChange={(event) => setForm({ ...form, message: event.target.value })} />
               </label>
               {remote && !hasSession && !pendingLikeId && <TurnstileChallenge onVerify={setCaptchaToken} resetKey={captchaReset} />}
-              <button className="command-button" type="submit" disabled={busyId === 'message' || (remote && !hasSession && !captchaToken)}>
+              <button className="command-button" type="submit" disabled={Boolean(busyId) || (remote && !hasSession && !captchaToken)}>
                 send message <Send aria-hidden="true" />
               </button>
             </form>
@@ -382,13 +410,14 @@ function MessageHeader({ item, onLike, disabled }) {
 }
 
 function formatDate(value) {
+  if (typeof value !== 'string' || !value) return '';
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
 }
 
-function getGuestbookError(error, fallback) {
+function getGuestbookError(error, fallback, rateLimitMessage = 'Please wait before sending another message.') {
   if (error?.code === 'captcha_required') return 'Complete the spam verification before continuing.';
-  if (error?.code === 'P0001') return 'Please wait before sending another message.';
+  if (error?.code === 'P0001') return rateLimitMessage;
   if (error?.code === '22023') return 'Please check the name and message length.';
   return fallback;
 }

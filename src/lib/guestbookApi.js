@@ -92,15 +92,24 @@ export async function signOutOwner() {
   if (error) throw error;
 }
 
+export async function hasGuestbookSession() {
+  const supabase = await getSupabase().catch(() => null);
+  if (!supabase) return false;
+  const { data, error } = await supabase.auth.getSession();
+  return !error && Boolean(data.session);
+}
+
 export function onOwnerAuthChange(callback) {
   if (!isSupabaseConfigured) return () => {};
   let active = true;
   let unsubscribe;
-  getSupabase().then((supabase) => {
-    if (!active || !supabase) return;
-    const { data } = supabase.auth.onAuthStateChange(() => callback());
-    unsubscribe = () => data.subscription.unsubscribe();
-  });
+  getSupabase()
+    .then((supabase) => {
+      if (!active || !supabase) return;
+      const { data } = supabase.auth.onAuthStateChange(() => callback());
+      unsubscribe = () => data.subscription.unsubscribe();
+    })
+    .catch(() => {});
   return () => {
     active = false;
     unsubscribe?.();

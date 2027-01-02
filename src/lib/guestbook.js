@@ -59,17 +59,35 @@ export function parseStoredMessages(raw) {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return initialMessages;
     return parsed
-      .filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.message === 'string')
-      .map((item) => ({
-        ...item,
-        name: typeof item.name === 'string' && item.name ? item.name : 'anonymous',
-        likes: Number.isFinite(item.likes) ? item.likes : 0,
-        liked: Boolean(item.liked),
-        replies: Array.isArray(item.replies) ? item.replies : [],
-      }));
+      .map((item) => sanitizeStoredEntry(item, true))
+      .filter(Boolean);
   } catch {
     return initialMessages;
   }
+}
+
+function sanitizeStoredEntry(item, includeReplies) {
+  if (!item || typeof item !== 'object') return null;
+  if (typeof item.id !== 'string' || !item.id.trim() || typeof item.message !== 'string') return null;
+
+  const entry = {
+    id: item.id,
+    name: typeof item.name === 'string' && item.name.trim() ? item.name : 'anonymous',
+    message: item.message,
+    createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+    authorRole: item.authorRole === 'owner' ? 'owner' : 'visitor',
+    likes: Number.isFinite(item.likes) && item.likes >= 0 ? item.likes : 0,
+    liked: Boolean(item.liked),
+    ownerLiked: Boolean(item.ownerLiked),
+  };
+
+  if (includeReplies) {
+    entry.replies = Array.isArray(item.replies)
+      ? item.replies.map((reply) => sanitizeStoredEntry(reply, false)).filter(Boolean)
+      : [];
+  }
+
+  return entry;
 }
 
 function withToggledLike(item) {

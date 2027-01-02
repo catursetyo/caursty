@@ -64,10 +64,44 @@ test('parseStoredMessages handles non-array, malformed, and invalid localStorage
 
   const sanitized = parseStoredMessages(JSON.stringify([
     null,
+    { id: '', message: 'blank id' },
     { id: 42, message: 'bad id' },
-    { id: 'ok', message: 'valid', replies: 'not-array', likes: 'NaN' },
+    {
+      id: 'ok',
+      name: '  ',
+      message: 'valid',
+      createdAt: {},
+      likes: -5,
+      replies: [
+        null,
+        'not-an-object',
+        { id: 7, message: 'bad reply' },
+        { id: 'r1', message: 'good reply', createdAt: { bad: true }, likes: 'NaN', authorRole: 'owner', replies: [{ id: 'nested' }] },
+      ],
+    },
   ]));
   expect(sanitized).toEqual([
-    { id: 'ok', name: 'anonymous', message: 'valid', likes: 0, liked: false, replies: [] },
+    {
+      id: 'ok',
+      name: 'anonymous',
+      message: 'valid',
+      createdAt: '',
+      authorRole: 'visitor',
+      likes: 0,
+      liked: false,
+      ownerLiked: false,
+      replies: [
+        {
+          id: 'r1',
+          name: 'anonymous',
+          message: 'good reply',
+          createdAt: '',
+          authorRole: 'owner',
+          likes: 0,
+          liked: false,
+          ownerLiked: false,
+        },
+      ],
+    },
   ]);
 });

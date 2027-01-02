@@ -9,13 +9,18 @@ let clientPromise;
 
 export function getSupabase() {
   if (!isSupabaseConfigured) return Promise.resolve(null);
-  return (clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(url, publishableKey, {
-      auth: {
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-        persistSession: true,
-      },
-    })
-  ));
+  return (clientPromise ??= import('@supabase/supabase-js')
+    .then(({ createClient }) =>
+      createClient(url, publishableKey, {
+        auth: {
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          persistSession: true,
+        },
+      })
+    )
+    .catch((error) => {
+      clientPromise = undefined;
+      throw error;
+    }));
 }

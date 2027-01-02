@@ -22,6 +22,7 @@ export default function TurnstileChallenge({ onVerify, resetKey = 0 }) {
     loadTurnstile()
       .then(() => {
         if (!active || !containerRef.current) return;
+        setLoadError(false);
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: turnstileSiteKey,
           theme: 'dark',
